@@ -46,16 +46,58 @@ export async function POST(request: Request) {
     );
   }
 
+  const admin = createAdminSupabaseClient();
+  const { data: expectedPayment } = await admin
+    .from("payments")
+    .select("order_id, amount_paise, currency")
+    .eq("razorpay_order_id", razorpay_order_id)
+    .maybeSingle<{ order_id: string; amount_paise: number; currency: string }>();
+
+  if (!expectedPayment) {
+    return NextResponse.json(
+      { error: "Order payment record not found." },
+      { status: 404 }
+    );
+  }
+
   let method: string | null = null;
   try {
     const rzp = getRazorpayClient();
     const payment = await rzp.payments.fetch(razorpay_payment_id);
+    if (payment.order_id && payment.order_id !== razorpay_order_id) {
+      return NextResponse.json(
+        { error: "Payment order mismatch detected." },
+        { status: 400 }
+      );
+    }
+    if (
+      typeof payment.amount === "number" &&
+      payment.amount !== expectedPayment.amount_paise
+    ) {
+      return NextResponse.json(
+        { error: "Paid amount does not match order total." },
+        { status: 400 }
+      );
+    }
+    if (payment.status === "failed") {
+      return NextResponse.json(
+        { error: "Razorpay reports this payment failed." },
+        { status: 400 }
+      );
+    }
+    if (payment.status === "authorized") {
+      await rzp.payments.capture(
+        razorpay_payment_id,
+        expectedPayment.amount_paise,
+        expectedPayment.currency || "INR"
+      );
+    }
     method = typeof payment.method === "string" ? payment.method : null;
   } catch {
-    // Method enrichment is best-effort; signature is already cryptographically verified.
+    // Method enrichment is best-effort when network fetch is transiently unavailable;
+    // HMAC signature already binds razorpay_order_id and razorpay_payment_id.
   }
 
-  const admin = createAdminSupabaseClient();
   const { data, error } = await admin.rpc("finalize_paid_order", {
     p_razorpay_order_id: razorpay_order_id,
     p_razorpay_payment_id: razorpay_payment_id,
@@ -64,12 +106,33 @@ export async function POST(request: Request) {
   });
 
   if (error || !data || data.length === 0) {
+    const outOfStock = Boolean(error?.message?.includes("INSUFFICIENT_STOCK"));
+    if (outOfStock) {
+      // Preserve the captured payment reference so the admin can immediately refund via /admin/orders.
+      await admin
+        .from("payments")
+        .update({
+          razorpay_payment_id,
+          razorpay_signature,
+          method,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("razorpay_order_id", razorpay_order_id);
+
+      await admin
+        .from("orders")
+        .update({
+          notes: `URGENT REFUND NEEDED: Razorpay payment ${razorpay_payment_id} captured, but item stock ran out concurrently.`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", expectedPayment.order_id);
+    }
+
     return NextResponse.json(
       {
-        error:
-          error?.message?.includes("INSUFFICIENT_STOCK")
-            ? "An item went out of stock during checkout. Contact support for an immediate refund."
-            : "Could not finalize order. Please contact support with your payment ID.",
+        error: outOfStock
+          ? "An item went out of stock during checkout. Contact support with your payment ID for an immediate refund."
+          : "Could not finalize order. Please contact support with your payment ID.",
       },
       { status: 409 }
     );

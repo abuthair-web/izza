@@ -32,6 +32,7 @@ export async function POST(request: Request) {
           order_id?: string;
           method?: string;
           amount?: number;
+          currency?: string;
         };
       };
       refund?: {
@@ -70,7 +71,29 @@ export async function POST(request: Request) {
     paymentEntity?.order_id &&
     paymentEntity?.id
   ) {
-    await admin.rpc("finalize_paid_order", {
+    const { data: expectedPayment } = await admin
+      .from("payments")
+      .select("order_id, amount_paise, currency")
+      .eq("razorpay_order_id", paymentEntity.order_id)
+      .maybeSingle<{ order_id: string; amount_paise: number; currency: string }>();
+
+    if (!expectedPayment) {
+      return NextResponse.json({ received: true, ignored: "unknown_order" });
+    }
+
+    if (
+      (typeof paymentEntity.amount === "number" &&
+        paymentEntity.amount !== expectedPayment.amount_paise) ||
+      (paymentEntity.currency &&
+        paymentEntity.currency !== (expectedPayment.currency || "INR"))
+    ) {
+      return NextResponse.json(
+        { error: "Webhook payment amount or currency mismatch" },
+        { status: 400 }
+      );
+    }
+
+    const { error: rpcErr } = await admin.rpc("finalize_paid_order", {
       p_razorpay_order_id: paymentEntity.order_id,
       p_razorpay_payment_id: paymentEntity.id,
       p_razorpay_signature: null,
@@ -78,6 +101,27 @@ export async function POST(request: Request) {
       p_webhook_event_id: eventId,
       p_raw_payload: event,
     });
+
+    if (rpcErr?.message?.includes("INSUFFICIENT_STOCK")) {
+      await admin
+        .from("payments")
+        .update({
+          razorpay_payment_id: paymentEntity.id,
+          method: paymentEntity.method ?? null,
+          webhook_event_id: eventId,
+          raw_payload: event,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("razorpay_order_id", paymentEntity.order_id);
+
+      await admin
+        .from("orders")
+        .update({
+          notes: `URGENT REFUND NEEDED: Webhook captured ${paymentEntity.id}, but item stock ran out concurrently.`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", expectedPayment.order_id);
+    }
   } else if (event.event === "payment.failed" && paymentEntity?.order_id) {
     const { data: paymentRow } = await admin
       .from("payments")
@@ -113,19 +157,20 @@ export async function POST(request: Request) {
     if (refund.payment_id) {
       const { data: paymentRow } = await admin
         .from("payments")
-        .select("id, order_id, amount_paise, refund_amount_paise")
+        .select("id, order_id, refund_id, amount_paise, refund_amount_paise")
         .eq("razorpay_payment_id", refund.payment_id)
         .maybeSingle<{
           id: string;
           order_id: string;
+          refund_id: string | null;
           amount_paise: number;
           refund_amount_paise: number;
         }>();
 
-      if (paymentRow) {
-        const totalRefunded = Math.max(
-          paymentRow.refund_amount_paise,
-          refund.amount ?? paymentRow.amount_paise
+      if (paymentRow && paymentRow.refund_id !== refund.id) {
+        const totalRefunded = Math.min(
+          paymentRow.amount_paise,
+          paymentRow.refund_amount_paise + (refund.amount ?? paymentRow.amount_paise)
         );
         const isFull = totalRefunded >= paymentRow.amount_paise;
 
@@ -134,6 +179,7 @@ export async function POST(request: Request) {
           .update({
             refund_id: refund.id ?? null,
             refund_amount_paise: totalRefunded,
+            webhook_event_id: eventId,
             status: isFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
             raw_payload: event,
             updated_at: new Date().toISOString(),
@@ -144,6 +190,7 @@ export async function POST(request: Request) {
           .from("orders")
           .update({
             payment_status: isFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
+            fulfillment_status: isFull ? "CANCELLED" : undefined,
             updated_at: new Date().toISOString(),
           })
           .eq("id", paymentRow.order_id);

@@ -73,8 +73,16 @@ export async function POST(request: Request) {
   }
 
   const summary = await loadCartSummaryByCartId(cart.id, cart.coupon_code);
-  if (summary.items.length === 0 || summary.total_paise <= 0) {
-    return NextResponse.json({ error: "Your bag is empty." }, { status: 400 });
+  if (summary.items.length === 0 || summary.total_paise < 100) {
+    return NextResponse.json(
+      {
+        error:
+          summary.items.length === 0
+            ? "Your bag is empty."
+            : "Minimum online payable total is ₹1.00.",
+      },
+      { status: 400 }
+    );
   }
 
   // Re-verify live stock right before creating the Razorpay order
