@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Meher Umbrella-Cut Kurti">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F6F3F5"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8367A"/>
+      <stop offset="50%" stop-color="#8B3D9E"/>
+      <stop offset="100%" stop-color="#138A72"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#EAE4E8" stroke-width="1.5"/>
+  <rect x="255" y="54" width="90" height="2" fill="url(#accentBar)" opacity="0.7"/>
+  <text x="300" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="5" fill="#6E6469">IZZA • SALEM</text>
+  
+        <path d="M240 165 L270 140 L300 165 L330 140 L360 165 L385 260 L355 270 L345 225 L360 325 L420 620 Q300 648 180 620 L240 325 L255 225 L245 270 L215 260 Z" fill="#E8D5B7" stroke="#8E8479" stroke-width="2.5"/>
+        <path d="M245 322 Q300 338 355 322" fill="none" stroke="#8E8479" stroke-width="2"/>
+        <path d="M270 140 L300 225 L330 140" fill="none" stroke="#8E8479" stroke-width="2"/>
+      
+  <text x="300" y="715" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#1A1619">Meher Umbrella-Cut Kurti</text>
+  <circle cx="300" cy="744" r="6.5" fill="#E8D5B7" stroke="#B8AFA4" stroke-width="1.5"/>
+</svg>

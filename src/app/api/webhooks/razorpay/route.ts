@@ -1,0 +1,155 @@
+import { NextResponse } from "next/server";
+import { getRazorpayWebhookSecret } from "@/lib/razorpay";
+import { verifyRazorpayWebhookSignature } from "@/lib/razorpay-crypto";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { hasSupabaseAdminEnv } from "@/lib/supabase/env";
+
+export async function POST(request: Request) {
+  if (!hasSupabaseAdminEnv() || !process.env.RAZORPAY_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: "Not configured" }, { status: 503 });
+  }
+
+  const rawBody = await request.text();
+  const signature = request.headers.get("x-razorpay-signature") ?? "";
+  const eventId = request.headers.get("x-razorpay-event-id") ?? null;
+
+  const valid = verifyRazorpayWebhookSignature({
+    rawBody,
+    signature,
+    webhookSecret: getRazorpayWebhookSecret(),
+  });
+
+  if (!valid) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
+
+  let event: {
+    event: string;
+    payload?: {
+      payment?: {
+        entity?: {
+          id?: string;
+          order_id?: string;
+          method?: string;
+          amount?: number;
+        };
+      };
+      refund?: {
+        entity?: {
+          id?: string;
+          payment_id?: string;
+          amount?: number;
+        };
+      };
+    };
+  };
+
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Malformed JSON" }, { status: 400 });
+  }
+
+  const admin = createAdminSupabaseClient();
+
+  if (eventId) {
+    const { data: existingEvent } = await admin
+      .from("payments")
+      .select("id")
+      .eq("webhook_event_id", eventId)
+      .maybeSingle();
+    if (existingEvent) {
+      return NextResponse.json({ received: true, deduplicated: true });
+    }
+  }
+
+  const paymentEntity = event.payload?.payment?.entity;
+
+  if (
+    (event.event === "payment.captured" || event.event === "order.paid") &&
+    paymentEntity?.order_id &&
+    paymentEntity?.id
+  ) {
+    await admin.rpc("finalize_paid_order", {
+      p_razorpay_order_id: paymentEntity.order_id,
+      p_razorpay_payment_id: paymentEntity.id,
+      p_razorpay_signature: null,
+      p_method: paymentEntity.method ?? null,
+      p_webhook_event_id: eventId,
+      p_raw_payload: event,
+    });
+  } else if (event.event === "payment.failed" && paymentEntity?.order_id) {
+    const { data: paymentRow } = await admin
+      .from("payments")
+      .select("order_id, status")
+      .eq("razorpay_order_id", paymentEntity.order_id)
+      .maybeSingle<{ order_id: string; status: string }>();
+
+    if (paymentRow && paymentRow.status !== "CAPTURED") {
+      await admin
+        .from("payments")
+        .update({
+          razorpay_payment_id: paymentEntity.id ?? null,
+          status: "FAILED",
+          raw_payload: event,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("razorpay_order_id", paymentEntity.order_id);
+
+      await admin
+        .from("orders")
+        .update({
+          payment_status: "FAILED",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", paymentRow.order_id)
+        .eq("payment_status", "PENDING");
+    }
+  } else if (
+    (event.event === "refund.processed" || event.event === "refund.created") &&
+    event.payload?.refund?.entity
+  ) {
+    const refund = event.payload.refund.entity;
+    if (refund.payment_id) {
+      const { data: paymentRow } = await admin
+        .from("payments")
+        .select("id, order_id, amount_paise, refund_amount_paise")
+        .eq("razorpay_payment_id", refund.payment_id)
+        .maybeSingle<{
+          id: string;
+          order_id: string;
+          amount_paise: number;
+          refund_amount_paise: number;
+        }>();
+
+      if (paymentRow) {
+        const totalRefunded = Math.max(
+          paymentRow.refund_amount_paise,
+          refund.amount ?? paymentRow.amount_paise
+        );
+        const isFull = totalRefunded >= paymentRow.amount_paise;
+
+        await admin
+          .from("payments")
+          .update({
+            refund_id: refund.id ?? null,
+            refund_amount_paise: totalRefunded,
+            status: isFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
+            raw_payload: event,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", paymentRow.id);
+
+        await admin
+          .from("orders")
+          .update({
+            payment_status: isFull ? "REFUNDED" : "PARTIALLY_REFUNDED",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", paymentRow.order_id);
+      }
+    }
+  }
+
+  return NextResponse.json({ received: true });
+}

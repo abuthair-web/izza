@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="Noor Pleated Maxi Dress">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F6F3F5"/>
+    </linearGradient>
+    <linearGradient id="accentBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8367A"/>
+      <stop offset="50%" stop-color="#8B3D9E"/>
+      <stop offset="100%" stop-color="#138A72"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <rect x="28" y="28" width="544" height="744" fill="none" stroke="#EAE4E8" stroke-width="1.5"/>
+  <rect x="255" y="54" width="90" height="2" fill="url(#accentBar)" opacity="0.7"/>
+  <text x="300" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="14" letter-spacing="5" fill="#6E6469">IZZA • SALEM</text>
+  
+        <path d="M258 145 L258 195 M342 145 L342 195" stroke="#231D20" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M254 195 Q300 232 346 195 L368 320 L405 630 Q300 655 195 630 L232 320 Z" fill="#1E1A1D" stroke="#231D20" stroke-width="2.5"/>
+        <path d="M262 212 Q300 245 338 212" fill="none" stroke="#231D20" stroke-width="1.5" opacity="0.7"/>
+      
+  <text x="300" y="715" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#1A1619">Noor Pleated Maxi Dress</text>
+  <circle cx="300" cy="744" r="6.5" fill="#1E1A1D" stroke="#B8AFA4" stroke-width="1.5"/>
+</svg>

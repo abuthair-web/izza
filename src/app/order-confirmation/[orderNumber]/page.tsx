@@ -1,0 +1,284 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CheckCircle2, Clock, PackageCheck, Truck } from "lucide-react";
+import { BackButton } from "@/components/layout/BackButton";
+import type { OrderItemRecord, OrderRecord, PaymentRecord } from "@/types/commerce";
+import { ClearCartOnMount } from "@/components/checkout/ClearCartOnMount";
+import { CopyOrderNumberButton } from "@/components/checkout/CopyOrderNumberButton";
+import { PrintReceiptButton } from "@/components/checkout/PrintReceiptButton";
+import { getCurrentSession } from "@/lib/auth";
+import { formatINR } from "@/lib/pricing";
+import { createAdminSupabaseClient } from "@/lib/supabase/admin";
+import { hasSupabaseAdminEnv } from "@/lib/supabase/env";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Order Confirmation",
+  robots: { index: false, follow: false },
+};
+
+export default async function OrderConfirmationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ token?: string }>;
+}) {
+  if (!hasSupabaseAdminEnv()) {
+    notFound();
+  }
+
+  const [{ orderNumber }, { token }, session] = await Promise.all([
+    params,
+    searchParams,
+    getCurrentSession(),
+  ]);
+
+  const admin = createAdminSupabaseClient();
+  const { data: order } = await admin
+    .from("orders")
+    .select(
+      `
+      *,
+      order_items (*),
+      payments (*)
+      `
+    )
+    .eq("order_number", orderNumber)
+    .maybeSingle<
+      OrderRecord & {
+        order_items: OrderItemRecord[];
+        payments: PaymentRecord[];
+      }
+    >();
+
+  if (!order) {
+    notFound();
+  }
+
+  const isOwner =
+    Boolean(session?.userId && order.user_id === session.userId) ||
+    session?.profile?.role === "admin" ||
+    Boolean(token && token === order.access_token);
+
+  if (!isOwner) {
+    notFound();
+  }
+
+  const isPaid = order.payment_status === "PAID";
+  const isPending = order.payment_status === "PENDING";
+  const payment = order.payments?.[0] ?? null;
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <div className="mb-4">
+        <BackButton fallbackHref="/shop" label="Back to Store" />
+      </div>
+      <ClearCartOnMount active={isPaid} />
+
+      <div
+        role="status"
+        aria-live="polite"
+        className="border border-border bg-surface p-6 text-center sm:p-10"
+      >
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-stone">
+          {isPaid ? (
+            <CheckCircle2 className="h-8 w-8 text-success" aria-hidden="true" />
+          ) : (
+            <Clock className="h-8 w-8 text-accent" aria-hidden="true" />
+          )}
+        </div>
+
+        <h1 className="mt-4 font-display text-3xl font-medium text-ink sm:text-4xl">
+          {isPaid
+            ? "Thank you, your order is confirmed"
+            : isPending
+            ? "Payment pending confirmation"
+            : "Payment incomplete"}
+        </h1>
+
+        <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
+          {isPaid ? (
+            <>
+              We&apos;ve logged your order and will send shipment tracking updates to{" "}
+              <span className="font-medium text-ink">{order.guest_email}</span>.
+            </>
+          ) : isPending ? (
+            "If funds were debited via UPI or card, Razorpay's webhook will automatically confirm your order within moments."
+          ) : (
+            "Your payment did not complete. Your items remain available in the collection if you wish to reorder."
+          )}
+        </p>
+
+        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 border border-border bg-canvas px-4 py-3">
+          <span className="text-xs uppercase tracking-[0.14em] text-muted">
+            Order Number
+          </span>
+          <span className="font-mono text-lg font-semibold text-ink select-all">
+            {order.order_number}
+          </span>
+          <CopyOrderNumberButton orderNumber={order.order_number} />
+        </div>
+      </div>
+
+      {/* Items + Breakdown */}
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="border border-border bg-surface p-6 lg:col-span-7">
+          <h2 className="font-display text-2xl font-medium text-ink">
+            Items Ordered
+          </h2>
+          <ul className="mt-4 divide-y divide-border">
+            {order.order_items.map((item) => (
+              <li key={item.id} className="flex gap-4 py-4">
+                <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-stone">
+                  <Image
+                    src={
+                      item.image_snapshot ||
+                      "/images/products/ivory-linen-dress.svg"
+                    }
+                    alt={item.title_snapshot}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink">
+                    {item.title_snapshot}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted">
+                    Size: {item.size_snapshot} · Color: {item.color_snapshot} · Qty{" "}
+                    {item.quantity}
+                  </p>
+                  <p className="mt-1 text-xs text-muted tabular-nums">
+                    {formatINR(item.unit_price_paise)} each
+                  </p>
+                </div>
+                <span className="text-sm font-semibold text-ink tabular-nums">
+                  {formatINR(item.line_total_paise)}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted">Subtotal</span>
+              <span className="tabular-nums">{formatINR(order.subtotal_paise)}</span>
+            </div>
+            {order.discount_paise > 0 && (
+              <div className="flex justify-between text-success">
+                <span>Discount ({order.coupon_code})</span>
+                <span className="tabular-nums">
+                  -{formatINR(order.discount_paise)}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-muted">Shipping</span>
+              <span className="tabular-nums">
+                {order.shipping_paise === 0
+                  ? "Complimentary"
+                  : formatINR(order.shipping_paise)}
+              </span>
+            </div>
+            <div className="flex justify-between text-xs text-muted">
+              <span>Included GST</span>
+              <span className="tabular-nums">
+                {formatINR(order.included_tax_paise)}
+              </span>
+            </div>
+            <div className="flex justify-between border-t border-border pt-3 text-base font-semibold text-ink">
+              <span>Total Paid</span>
+              <span className="tabular-nums">{formatINR(order.total_paise)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Shipping, Payment & Next Steps */}
+        <div className="space-y-6 lg:col-span-5">
+          <div className="border border-border bg-surface p-6 text-sm">
+            <h2 className="font-display text-2xl font-medium text-ink">
+              Delivery & Payment
+            </h2>
+            <div className="mt-4 space-y-4 text-xs leading-relaxed">
+              <div>
+                <p className="font-semibold uppercase tracking-[0.12em] text-muted">
+                  Shipping To
+                </p>
+                <p className="mt-1 font-medium text-ink">
+                  {order.shipping_address.full_name}
+                </p>
+                <p className="text-muted">{order.shipping_address.line1}</p>
+                {order.shipping_address.line2 && (
+                  <p className="text-muted">{order.shipping_address.line2}</p>
+                )}
+                <p className="text-muted">
+                  {order.shipping_address.city}, {order.shipping_address.state}{" "}
+                  {order.shipping_address.postal_code}
+                </p>
+                <p className="text-muted">Phone: {order.guest_phone}</p>
+              </div>
+
+              <div className="border-t border-border pt-3">
+                <p className="font-semibold uppercase tracking-[0.12em] text-muted">
+                  Payment Reference
+                </p>
+                <p className="mt-1 text-ink">
+                  Method: Razorpay{" "}
+                  {payment?.method ? `(${payment.method.toUpperCase()})` : "Online"}
+                </p>
+                {payment?.razorpay_payment_id && (
+                  <p className="font-mono text-[11px] text-muted">
+                    ID: {payment.razorpay_payment_id}
+                  </p>
+                )}
+                <p className="mt-1 font-medium text-ink">
+                  Status: {order.payment_status}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="border border-border bg-surface p-6">
+            <h2 className="font-display text-xl font-medium text-ink">
+              What Happens Next
+            </h2>
+            <ol className="mt-4 space-y-3 text-xs">
+              <li className="flex items-start gap-2.5">
+                <PackageCheck className="mt-0.5 h-4 w-4 text-success" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-ink">1. Quality Check & Packing</p>
+                  <p className="text-muted">Prepared within 24–48 business hours.</p>
+                </div>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Truck className="mt-0.5 h-4 w-4 text-accent" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-ink">2. Dispatch & Tracking</p>
+                  <p className="text-muted">
+                    Courier tracking details shared once shipped.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href="/shop"
+          className="inline-flex min-h-[48px] items-center bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white"
+        >
+          Continue Shopping
+        </Link>
+        <PrintReceiptButton />
+      </div>
+    </div>
+  );
+}

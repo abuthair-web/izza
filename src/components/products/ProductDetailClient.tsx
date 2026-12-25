@@ -1,0 +1,672 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Maximize2,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+  X,
+} from "lucide-react";
+import type { ProductWithDetails, StoreSettings } from "@/types/commerce";
+import { useCart } from "@/context/CartContext";
+import { BackButton } from "@/components/layout/BackButton";
+import { calculateDiscountPercent, formatINR } from "@/lib/pricing";
+import {
+  getColorOptions,
+  getImagesForColor,
+  getSizeOptionsForColor,
+  getVariantPricePaise,
+  resolveVariant,
+} from "@/lib/variants";
+import { SizeGuideModal } from "./SizeGuideModal";
+
+interface ProductDetailClientProps {
+  product: ProductWithDetails;
+  settings: StoreSettings;
+  initialVariantId?: string | null;
+}
+
+export function ProductDetailClient({
+  product,
+  settings,
+  initialVariantId,
+}: ProductDetailClientProps) {
+  const { addItem, isMutating } = useCart();
+
+  const colors = useMemo(() => getColorOptions(product.variants), [product.variants]);
+
+  const initialVariant = useMemo(() => {
+    if (initialVariantId) {
+      const matched = product.variants.find((v) => v.id === initialVariantId);
+      if (matched) return matched;
+    }
+    return (
+      product.variants.find((v) => v.is_active && v.stock_count > 0) ??
+      product.variants[0] ??
+      null
+    );
+  }, [product.variants, initialVariantId]);
+
+  const [selectedColor, setSelectedColor] = useState<string>(
+    initialVariant?.color_name ?? colors[0]?.color_name ?? ""
+  );
+  const [selectedSize, setSelectedSize] = useState<string>(
+    initialVariant?.size ?? ""
+  );
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"details" | "fabric" | "shipping">("details");
+  const [openAccordion, setOpenAccordion] = useState<string | null>("details");
+  const [justAdded, setJustAdded] = useState(false);
+
+  const sizeOptions = useMemo(
+    () => getSizeOptionsForColor(product.variants, selectedColor),
+    [product.variants, selectedColor]
+  );
+
+  const selectedVariant = useMemo(
+    () => resolveVariant(product.variants, selectedColor, selectedSize),
+    [product.variants, selectedColor, selectedSize]
+  );
+
+  const galleryImages = useMemo(
+    () => getImagesForColor(product.images, selectedColor),
+    [product.images, selectedColor]
+  );
+
+  const currentImage =
+    galleryImages[activeImageIdx] ??
+    galleryImages[0] ?? {
+      id: "fallback",
+      product_id: product.id,
+      color_name: selectedColor,
+      url: "/images/products/ivory-linen-dress.svg",
+      alt_text: product.title,
+      sort_order: 0,
+    };
+
+  const displayPricePaise = getVariantPricePaise(product, selectedVariant);
+  const discountPct = calculateDiscountPercent(
+    displayPricePaise,
+    product.compare_at_price_paise
+  );
+
+  const inStock = Boolean(selectedVariant && selectedVariant.stock_count > 0);
+  const lowStock = Boolean(
+    selectedVariant &&
+      selectedVariant.stock_count > 0 &&
+      selectedVariant.stock_count <= selectedVariant.low_stock_threshold
+  );
+
+  const handleColorChange = (colorName: string) => {
+    setSelectedColor(colorName);
+    setActiveImageIdx(0);
+    // Keep size if available in new color; otherwise pick first in-stock size in that color
+    const nextSizes = getSizeOptionsForColor(product.variants, colorName);
+    const sameSizeStillAvailable = nextSizes.find(
+      (s) => s.size === selectedSize && s.in_stock
+    );
+    if (!sameSizeStillAvailable) {
+      const firstInStock = nextSizes.find((s) => s.in_stock);
+      setSelectedSize(firstInStock?.size ?? nextSizes[0]?.size ?? "");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedVariant || !inStock) return;
+    const ok = await addItem(selectedVariant.id, quantity);
+    if (ok) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1800);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      {/* Back & Breadcrumb */}
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <BackButton
+          fallbackHref={
+            product.category ? `/categories/${product.category.slug}` : "/shop"
+          }
+          label="Back"
+        />
+        <nav aria-label="Breadcrumb" className="text-xs text-muted">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link href="/" className="hover:text-ink">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            {product.category && (
+              <>
+                <li>
+                  <Link
+                    href={`/categories/${product.category.slug}`}
+                    className="hover:text-ink"
+                  >
+                    {product.category.name}
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+              </>
+            )}
+            <li aria-current="page" className="font-medium text-ink">
+              {product.title}
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* Left: Portrait Gallery */}
+        <div className="lg:col-span-7">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+            {galleryImages.length > 1 && (
+              <div className="flex gap-2.5 overflow-x-auto sm:w-20 sm:flex-col">
+                {galleryImages.map((img, idx) => (
+                  <button
+                    key={img.id}
+                    type="button"
+                    onClick={() => setActiveImageIdx(idx)}
+                    aria-label={`View photo ${idx + 1} of ${product.title}`}
+                    className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-xl border bg-stone transition sm:w-full ${
+                      idx === activeImageIdx
+                        ? "border-accent ring-2 ring-accent/35"
+                        : "border-border opacity-75 hover:opacity-100"
+                    }`}
+                  >
+                    <Image
+                      src={img.url}
+                      alt={img.alt_text || `${product.title} thumbnail ${idx + 1}`}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="group relative aspect-[3/4] flex-1 overflow-hidden rounded-2xl border border-border/80 bg-stone shadow-md">
+              <Image
+                src={currentImage.url}
+                alt={currentImage.alt_text || `${product.title} in ${selectedColor}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="object-cover transition duration-500 group-hover:scale-[1.03]"
+              />
+              <button
+                type="button"
+                onClick={() => setZoomOpen(true)}
+                aria-label="Zoom product photo"
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-md backdrop-blur-sm transition hover:bg-tint-rose hover:text-accent"
+              >
+                <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+              {discountPct > 0 && (
+                <span className="absolute left-4 top-4 rounded-full bg-accent px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-sm">
+                  Save {discountPct}%
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Sticky Purchase Panel */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-[0_18px_45px_-26px_rgba(92,34,104,0.22)] sm:p-6 lg:sticky lg:top-28">
+            <div className="flex flex-wrap items-center gap-2">
+              {product.category && (
+                <p className="rounded-full bg-tint-rose px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                  {product.category.name}
+                </p>
+              )}
+              {product.subcategory && (
+                <span className="rounded-full bg-tint-plum px-3 py-1 text-[11px] font-semibold text-plum">
+                  {product.subcategory}
+                </span>
+              )}
+            </div>
+            <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+              {product.title}
+            </h1>
+            {product.subtitle && (
+              <p className="mt-1.5 text-sm text-muted">{product.subtitle}</p>
+            )}
+
+            {/* Price & Stock status */}
+            <div className="mt-4 flex flex-wrap items-baseline gap-3">
+              <span className="text-2xl font-bold text-ink tabular-nums">
+                {formatINR(displayPricePaise)}
+              </span>
+              {product.compare_at_price_paise &&
+                product.compare_at_price_paise > displayPricePaise && (
+                  <span className="text-base text-muted line-through tabular-nums">
+                    {formatINR(product.compare_at_price_paise)}
+                  </span>
+                )}
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              Inclusive of all taxes ({product.gst_rate}% GST included)
+            </p>
+
+            {/* Explicit availability string in initial HTML */}
+            <div className="mt-3 flex items-center gap-2 text-xs font-semibold">
+              <span
+                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
+                  !selectedVariant
+                    ? "bg-stone text-muted"
+                    : !inStock
+                    ? "bg-tint-coral text-danger"
+                    : lowStock
+                    ? "bg-tint-rose text-accent"
+                    : "bg-tint-teal text-teal"
+                }`}
+              >
+                <span
+                  className={`inline-block h-2 w-2 rounded-full ${
+                    inStock
+                      ? lowStock
+                        ? "bg-accent"
+                        : "bg-teal"
+                      : "bg-danger"
+                  }`}
+                />
+                <span>
+                  {!selectedVariant
+                    ? "Select size & color"
+                    : !inStock
+                    ? "Out of stock"
+                    : lowStock
+                    ? `In stock — Only ${selectedVariant.stock_count} left`
+                    : "In stock & ready to ship"}
+                </span>
+              </span>
+            </div>
+
+            {/* Real HTML Form wrapping variant selectors + Add to Bag */}
+            <form
+              method="post"
+              action="/api/cart/add"
+              onSubmit={handleSubmit}
+              className="mt-6 space-y-6"
+            >
+              <input
+                type="hidden"
+                name="variant_id"
+                value={selectedVariant?.id ?? ""}
+              />
+              <input type="hidden" name="quantity" value={String(quantity)} />
+
+              {/* Color selector */}
+              {colors.length > 0 && (
+                <fieldset>
+                  <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                    Color:{" "}
+                    <span className="font-normal text-muted">{selectedColor}</span>
+                  </legend>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {colors.map((c) => {
+                      const active = c.color_name === selectedColor;
+                      const id = `color-${c.color_name.toLowerCase().replace(/\s+/g, "-")}`;
+                      return (
+                        <div key={c.color_name}>
+                          <input
+                            type="radio"
+                            id={id}
+                            name="color"
+                            value={c.color_name}
+                            checked={active}
+                            onChange={() => handleColorChange(c.color_name)}
+                            className="sr-only"
+                          />
+                          <label
+                            htmlFor={id}
+                            title={c.color_name}
+                            className={`flex h-11 min-w-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs transition ${
+                              active
+                                ? "border-accent bg-tint-rose font-semibold text-ink ring-2 ring-accent/25"
+                                : "border-border bg-surface text-muted hover:border-accent/50"
+                            }`}
+                          >
+                            <span
+                              className="h-4 w-4 rounded-full border border-white ring-1 ring-ink/25 shadow-2xs"
+                              style={{ backgroundColor: c.color_hex }}
+                            />
+                            <span>{c.color_name}</span>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+
+              {/* Size selector */}
+              {sizeOptions.length > 0 && (
+                <fieldset>
+                  <div className="flex items-center justify-between">
+                    <legend className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                      Size:{" "}
+                      <span className="font-normal text-muted">
+                        {selectedSize || "Choose"}
+                      </span>
+                    </legend>
+                    <button
+                      type="button"
+                      onClick={() => setSizeGuideOpen(true)}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+                    >
+                      <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Size Guide</span>
+                    </button>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-5 gap-2">
+                    {sizeOptions.map((opt) => {
+                      const active = opt.size === selectedSize;
+                      const id = `size-${opt.size.toLowerCase().replace(/\s+/g, "-")}`;
+                      return (
+                        <div key={opt.size}>
+                          <input
+                            type="radio"
+                            id={id}
+                            name="size"
+                            value={opt.size}
+                            checked={active}
+                            disabled={!opt.in_stock}
+                            onChange={() => setSelectedSize(opt.size)}
+                            className="sr-only"
+                          />
+                          <label
+                            htmlFor={id}
+                            className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border text-xs font-semibold transition ${
+                              !opt.in_stock
+                                ? "cursor-not-allowed border-border/60 bg-stone/60 text-muted line-through opacity-60"
+                                : active
+                                ? "border-plum bg-plum text-white shadow-sm"
+                                : "border-border bg-surface text-ink hover:border-plum/60 hover:bg-tint-plum/50"
+                            }`}
+                          >
+                            {opt.size}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+
+              {/* Quantity + Primary Add to Bag CTA */}
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <div className="inline-flex h-[52px] items-center justify-between rounded-full border border-border bg-canvas px-1 sm:w-36">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    aria-label="Decrease quantity"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white"
+                  >
+                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="text-sm font-bold tabular-nums">
+                    {quantity}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={
+                      !selectedVariant || quantity >= selectedVariant.stock_count
+                    }
+                    onClick={() =>
+                      setQuantity((q) =>
+                        selectedVariant
+                          ? Math.min(selectedVariant.stock_count, q + 1)
+                          : q + 1
+                      )
+                    }
+                    aria-label="Increase quantity"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white disabled:opacity-40"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!selectedVariant || !inStock || isMutating}
+                  className="izza-cta-gradient flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {justAdded ? (
+                    <>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <span>Added to Bag</span>
+                    </>
+                  ) : !selectedVariant ? (
+                    "Select Size & Color"
+                  ) : !inStock ? (
+                    "Sold Out"
+                  ) : isMutating ? (
+                    "Adding to Bag..."
+                  ) : (
+                    `Add to Bag — ${formatINR(displayPricePaise * quantity)}`
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Boutique Assurance Note */}
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-teal/20 bg-gradient-to-r from-tint-rose/70 via-tint-plum/50 to-tint-teal/70 p-3.5 text-xs text-muted">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-accent shadow-2xs">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <p>
+                <strong className="text-ink">IZZA Quality Checked:</strong> Inspected for fabric finish and seam tailoring at our Salem studio prior to dispatch.
+              </p>
+            </div>
+
+            {/* Trust assurance signals */}
+            <div className="mt-6 grid grid-cols-1 gap-2.5 border-y border-border py-4 text-xs text-muted">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                <span>Secure online checkout via Razorpay (UPI, Cards, Netbanking)</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <RotateCcw className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span>
+                  {settings.return_window_days}-day easy size exchange & returns
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Truck className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+                <span>
+                  {settings.flat_shipping_paise === 0
+                    ? "Complimentary Pan-India delivery"
+                    : `Standard delivery ${formatINR(settings.flat_shipping_paise)}`}
+                </span>
+              </div>
+            </div>
+
+            {/* Hybrid Details: Tabs on Desktop */}
+            <div className="mt-6 hidden lg:block">
+              <div className="flex gap-6 border-b border-border" role="tablist">
+                {[
+                  { id: "details" as const, label: "Details" },
+                  { id: "fabric" as const, label: "Fabric & Fit" },
+                  { id: "shipping" as const, label: "Delivery & Exchange" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`pb-3 text-xs font-semibold uppercase tracking-[0.14em] transition ${
+                      activeTab === tab.id
+                        ? "border-b-2 border-ink text-ink"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              <div className="pt-4 text-sm leading-relaxed text-muted">
+                {activeTab === "details" && <p>{product.description}</p>}
+                {activeTab === "fabric" && (
+                  <div className="space-y-3">
+                    {product.fabric_care && (
+                      <p>
+                        <strong className="text-ink">Fabric & Care:</strong>{" "}
+                        {product.fabric_care}
+                      </p>
+                    )}
+                    {product.fit_notes && (
+                      <p>
+                        <strong className="text-ink">Fit Notes:</strong>{" "}
+                        {product.fit_notes}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {activeTab === "shipping" && (
+                  <p>
+                    Dispatched within 24–48 business hours. Easy{" "}
+                    {settings.return_window_days}-day size exchange or return on unworn
+                    garments with tags intact.{" "}
+                    <Link
+                      href="/shipping-returns"
+                      className="text-ink underline underline-offset-4"
+                    >
+                      Read full policy
+                    </Link>
+                    .
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Mobile Accordions */}
+            <div className="mt-6 divide-y divide-border border-b border-border lg:hidden">
+              {[
+                {
+                  id: "details",
+                  title: "Design Details",
+                  body: product.description,
+                },
+                {
+                  id: "fabric",
+                  title: "Fabric, Care & Fit",
+                  body: [product.fabric_care, product.fit_notes]
+                    .filter(Boolean)
+                    .join(" "),
+                },
+                {
+                  id: "shipping",
+                  title: "Delivery & Exchanges",
+                  body: `Dispatched within 24–48 hours with ${settings.return_window_days}-day easy exchange and returns.`,
+                },
+              ].map((sec) => {
+                const isOpen = openAccordion === sec.id;
+                return (
+                  <div key={sec.id}>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenAccordion(isOpen ? null : sec.id)}
+                      className="flex min-h-[48px] w-full items-center justify-between py-3 text-left text-xs font-semibold uppercase tracking-[0.14em] text-ink"
+                    >
+                      <span>{sec.title}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <p className="pb-4 text-sm leading-relaxed text-muted">
+                        {sec.body}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Purchase Bar with Safe-Area Inset */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/20 bg-white/95 px-4 pt-3 pb-safe shadow-[0_-10px_30px_-15px_rgba(92,34,104,0.22)] backdrop-blur-md lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs text-muted">
+              {selectedColor} · {selectedSize || "Pick Size"}
+            </p>
+            <p className="text-base font-bold text-ink tabular-nums">
+              {formatINR(displayPricePaise)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={!selectedVariant || !inStock || isMutating}
+            onClick={() => selectedVariant && inStock && addItem(selectedVariant.id, 1)}
+            className="izza-cta-gradient min-h-[48px] flex-1 max-w-[220px] rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-40"
+          >
+            {justAdded
+              ? "Added"
+              : !inStock
+              ? "Sold Out"
+              : isMutating
+              ? "Adding..."
+              : "Add to Bag"}
+          </button>
+        </div>
+      </div>
+
+      <SizeGuideModal open={sizeGuideOpen} onClose={() => setSizeGuideOpen(false)} />
+
+      {/* Fullscreen Lightbox Zoom Modal */}
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Zoomed product image"
+        >
+          <button
+            type="button"
+            onClick={() => setZoomOpen(false)}
+            aria-label="Close zoom"
+            className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center bg-white text-ink"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <div className="relative h-[85vh] w-full max-w-2xl bg-stone">
+            <Image
+              src={currentImage.url}
+              alt={currentImage.alt_text || product.title}
+              fill
+              sizes="100vw"
+              className="object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

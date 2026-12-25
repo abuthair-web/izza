@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="IZZA Womenswear Editorial Collection">
+  <defs>
+    <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF6F8"/>
+      <stop offset="55%" stop-color="#F2EAEF"/>
+      <stop offset="100%" stop-color="#E7E0E4"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E8367A"/>
+      <stop offset="50%" stop-color="#8B3D9E"/>
+      <stop offset="100%" stop-color="#138A72"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1500" fill="url(#heroBg)"/>
+  <rect x="52" y="52" width="1096" height="1396" fill="none" stroke="#D5CBD2" stroke-width="1.5"/>
+  <rect x="480" y="112" width="240" height="3" fill="url(#ribbon)" opacity="0.8"/>
+  <path d="M460 280 L540 235 Q600 288 660 235 L740 280 L795 535 L730 555 L695 405 L725 1040 L475 1040 L505 405 L470 555 L405 535 Z" fill="#FFFFFF" stroke="#8C7E86" stroke-width="2.5"/>
+  <path d="M510 1040 L488 1250 L585 1250 L600 1040 L615 1250 L712 1250 L690 1040" fill="#F4EFF2" stroke="#8C7E86" stroke-width="2.5"/>
+  <text x="600" y="160" text-anchor="middle" font-family="Georgia, serif" font-size="22" letter-spacing="8" fill="#4A3F45">IZZA • LOVE YOURSELF, EVERYDAY</text>
+  <text x="600" y="1370" text-anchor="middle" font-family="Georgia, serif" font-size="26" letter-spacing="5" fill="#1A1619">KURTIS • WESTERN • BOTTOM WEAR</text>
+</svg>
