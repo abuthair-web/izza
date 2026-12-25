@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import { ProductCard } from "@/components/products/ProductCard";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { DEFAULT_STORE_SETTINGS, getCatalogProducts, getStoreSettings } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -183,8 +183,9 @@ export default async function HomePage() {
           <div className="order-1 lg:order-2 lg:col-span-5">
             <div className="relative mx-auto max-w-md rounded-3xl bg-white p-2.5 shadow-[0_24px_60px_-22px_rgba(92,34,104,0.3)] ring-1 ring-plum/10 lg:max-w-none">
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stone lg:aspect-[10/11] lg:max-h-[540px]">
-                <Image
+                <SafeImage
                   src={settings.hero_image_url || "/images/hero-editorial.svg"}
+                  fallbackSrc="/images/hero-editorial.svg"
                   alt="IZZA Womenswear Showcase"
                   fill
                   priority
@@ -283,8 +284,9 @@ export default async function HomePage() {
                   href={card.href}
                   className="relative m-2.5 mb-0 aspect-[3/4] overflow-hidden rounded-xl bg-white"
                 >
-                  <Image
+                  <SafeImage
                     src={card.image_url || "/images/products/kurti-sidecut-berry.svg"}
+                    fallbackSrc="/images/products/kurti-sidecut-berry.svg"
                     alt={card.title}
                     fill
                     loading="lazy"

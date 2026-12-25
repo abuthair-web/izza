@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ProductWithDetails } from "@/types/commerce";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { calculateDiscountPercent, formatINR } from "@/lib/pricing";
 import {
   getColorOptions,
@@ -32,8 +32,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         href={`/products/${product.slug}`}
         className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-stone"
       >
-        <Image
+        <SafeImage
           src={primaryImage}
+          fallbackSrc="/images/products/kurti-sidecut-berry.svg"
           alt={product.images[0]?.alt_text || product.title}
           fill
           loading={priority ? "eager" : "lazy"}
@@ -45,8 +46,9 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         />
 
         {secondaryImage && (
-          <Image
+          <SafeImage
             src={secondaryImage}
+            fallbackSrc="/images/products/kurti-sidecut-berry.svg"
             alt={product.images[1]?.alt_text || `${product.title} alternate color`}
             fill
             loading="lazy"
