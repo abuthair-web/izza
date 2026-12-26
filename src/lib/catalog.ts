@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import type {
   Category,
   ProductImage,
@@ -74,54 +75,58 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   ],
 };
 
+const getCachedStoreSettings = unstable_cache(
+  async (): Promise<StoreSettings> => {
+    if (!hasSupabasePublicEnv()) return DEFAULT_STORE_SETTINGS;
+    try {
+      const supabase = createPublicSupabaseClient();
+      const { data, error } = await supabase
+        .from("store_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle<StoreSettings>();
+      if (error || !data) return DEFAULT_STORE_SETTINGS;
+      return data;
+    } catch {
+      return DEFAULT_STORE_SETTINGS;
+    }
+  },
+  ["izza-store-settings"],
+  { tags: ["store-settings"], revalidate: 60 }
+);
+
 export async function getStoreSettings(): Promise<StoreSettings> {
-  if (!hasSupabasePublicEnv()) return DEFAULT_STORE_SETTINGS;
-  try {
-    const supabase = createPublicSupabaseClient();
-    const { data, error } = await supabase
-      .from("store_settings")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle<StoreSettings>();
-    if (error || !data) return DEFAULT_STORE_SETTINGS;
-    return data;
-  } catch {
-    return DEFAULT_STORE_SETTINGS;
-  }
+  return getCachedStoreSettings();
 }
 
+const getCachedActiveCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    if (!hasSupabasePublicEnv()) return [];
+    try {
+      const supabase = createPublicSupabaseClient();
+      const { data, error } = await supabase
+        .from("categories")
+        .select("id, name, slug, description, image_url, sort_order, is_active")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (error || !data) return [];
+      return data as Category[];
+    } catch {
+      return [];
+    }
+  },
+  ["izza-active-categories"],
+  { tags: ["categories"], revalidate: 60 }
+);
+
 export async function getActiveCategories(): Promise<Category[]> {
-  if (!hasSupabasePublicEnv()) return [];
-  try {
-    const supabase = createPublicSupabaseClient();
-    const { data, error } = await supabase
-      .from("categories")
-      .select("id, name, slug, description, image_url, sort_order, is_active")
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true });
-    if (error || !data) return [];
-    return data as Category[];
-  } catch {
-    return [];
-  }
+  return getCachedActiveCategories();
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  if (!hasSupabasePublicEnv()) return null;
-  try {
-    const supabase = createPublicSupabaseClient();
-    const { data, error } = await supabase
-      .from("categories")
-      .select("id, name, slug, description, image_url, sort_order, is_active")
-      .eq("slug", slug)
-      .eq("is_active", true)
-      .maybeSingle<Category>();
-    if (error || !data) return null;
-    return data;
-  } catch {
-    return null;
-  }
+  const categories = await getActiveCategories();
+  return categories.find((c) => c.slug === slug) ?? null;
 }
 
 type RawProductRow = Omit<ProductWithDetails, "category" | "images" | "variants"> & {
@@ -192,6 +197,32 @@ export interface CatalogResult {
   configured: boolean;
 }
 
+const getCachedAllActiveProducts = unstable_cache(
+  async (): Promise<ProductWithDetails[]> => {
+    if (!hasSupabasePublicEnv()) return [];
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select(
+        `
+        id, category_id, subcategory, title, slug, subtitle, description, fabric_care, fit_notes,
+        base_price_paise, compare_at_price_paise, gst_rate, is_featured, is_bestseller,
+        is_active, meta_title, meta_description, created_at, updated_at,
+        categories ( id, name, slug ),
+        product_images ( id, product_id, color_name, url, alt_text, sort_order ),
+        product_variants ( id, product_id, sku, size, color_name, color_hex, price_paise, stock_count, low_stock_threshold, is_active )
+        `
+      )
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return [];
+    return (data as unknown as RawProductRow[]).map(normalizeProductRow);
+  },
+  ["izza-all-active-products"],
+  { tags: ["catalog"], revalidate: 60 }
+);
+
 export async function getCatalogProducts(
   options: CatalogQueryOptions = {}
 ): Promise<CatalogResult> {
@@ -209,8 +240,6 @@ export async function getCatalogProducts(
   }
 
   try {
-    const supabase = createPublicSupabaseClient();
-
     let categoryIdFilter: string | undefined;
     if (options.categorySlug) {
       const cat = await getCategoryBySlug(options.categorySlug);
@@ -229,56 +258,34 @@ export async function getCatalogProducts(
       categoryIdFilter = cat.id;
     }
 
-    let query = supabase
-      .from("products")
-      .select(
-        `
-        id, category_id, subcategory, title, slug, subtitle, description, fabric_care, fit_notes,
-        base_price_paise, compare_at_price_paise, gst_rate, is_featured, is_bestseller,
-        is_active, meta_title, meta_description, created_at, updated_at,
-        categories ( id, name, slug ),
-        product_images ( id, product_id, color_name, url, alt_text, sort_order ),
-        product_variants ( id, product_id, sku, size, color_name, color_hex, price_paise, stock_count, low_stock_threshold, is_active )
-        `
-      )
-      .eq("is_active", true);
+    let baseProducts = await getCachedAllActiveProducts();
 
     if (categoryIdFilter) {
-      query = query.eq("category_id", categoryIdFilter);
+      baseProducts = baseProducts.filter((p) => p.category_id === categoryIdFilter);
     }
     if (options.subcategory) {
-      query = query.ilike("subcategory", options.subcategory);
+      const targetSub = options.subcategory.trim().toLowerCase();
+      baseProducts = baseProducts.filter(
+        (p) => (p.subcategory ?? "").trim().toLowerCase() === targetSub
+      );
     }
     if (options.featuredOnly) {
-      query = query.eq("is_featured", true);
+      baseProducts = baseProducts.filter((p) => p.is_featured);
     }
     if (options.bestsellerOnly) {
-      query = query.eq("is_bestseller", true);
+      baseProducts = baseProducts.filter((p) => p.is_bestseller);
     }
     if (options.searchQuery && options.searchQuery.trim().length > 0) {
-      const term = options.searchQuery.trim().replace(/[%_,]/g, "");
-      if (term.length > 0) {
-        query = query.or(
-          `title.ilike.%${term}%,subtitle.ilike.%${term}%,description.ilike.%${term}%`
-        );
-      }
+      const term = options.searchQuery.trim().toLowerCase();
+      baseProducts = baseProducts.filter(
+        (p) =>
+          p.title.toLowerCase().includes(term) ||
+          (p.subtitle ?? "").toLowerCase().includes(term) ||
+          p.description.toLowerCase().includes(term)
+      );
     }
 
-    const { data, error } = await query.order("created_at", { ascending: false });
-    if (error || !data) {
-      return {
-        products: [],
-        totalCount: 0,
-        availableSizes: [],
-        availableColors: [],
-        availableFabrics: [],
-        availableOccasions: [],
-        priceRange: { minPaise: 0, maxPaise: 0 },
-        configured: true,
-      };
-    }
-
-    const allProducts = (data as unknown as RawProductRow[]).map(normalizeProductRow);
+    const allProducts = baseProducts;
 
     // Collect facet options strictly from what is actually present in the catalog
     const sizeSet = new Set<string>();
@@ -426,6 +433,10 @@ export async function getProductBySlug(
 ): Promise<ProductWithDetails | null> {
   if (!hasSupabasePublicEnv()) return null;
   try {
+    const allProducts = await getCachedAllActiveProducts();
+    const cachedMatch = allProducts.find((p) => p.slug === slug);
+    if (cachedMatch) return cachedMatch;
+
     const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
       .from("products")

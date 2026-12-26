@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    unoptimized: true,
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 3600,
     dangerouslyAllowSVG: true,
     remotePatterns: [
       {

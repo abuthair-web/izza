@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/auth";
@@ -66,6 +66,7 @@ export async function PATCH(request: Request) {
     }
   }
 
+  revalidateTag("catalog", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/shop");
   return NextResponse.json({

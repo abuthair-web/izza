@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminSession } from "@/lib/auth";
@@ -45,6 +45,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  revalidateTag("categories", { expire: 0 });
+  revalidateTag("catalog", { expire: 0 });
   revalidatePath("/");
   revalidatePath("/shop");
   return NextResponse.json({ category: data }, { status: 201 });

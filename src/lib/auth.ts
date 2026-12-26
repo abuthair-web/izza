@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import type { Profile } from "@/types/commerce";
 import { hasSupabaseAdminEnv, hasSupabasePublicEnv } from "./supabase/env";
 import { createServerSupabaseClient } from "./supabase/server";
@@ -13,6 +14,13 @@ export async function getCurrentSession(): Promise<AuthenticatedSession | null> 
   if (!hasSupabasePublicEnv()) return null;
 
   try {
+    // Fast-path: skip Supabase Auth network roundtrip when guest has no auth cookie
+    const cookieStore = await cookies();
+    const hasAuthCookie = cookieStore
+      .getAll()
+      .some((c) => c.name.includes("auth-token"));
+    if (!hasAuthCookie) return null;
+
     const supabase = await createServerSupabaseClient();
     const {
       data: { user },

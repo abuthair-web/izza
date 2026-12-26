@@ -5,11 +5,13 @@ import Link from "next/link";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Lock,
   MapPin,
   Phone,
+  RotateCcw,
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
@@ -92,16 +94,20 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
     useState<"RAZORPAY">("RAZORPAY");
   const [isPaying, setIsPaying] = useState(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [failedOrderNumber, setFailedOrderNumber] = useState<string | null>(null);
 
   const paymentHandledRef = useRef(false);
 
-  const reportFailureAndRedirect = async (
+  const reportFailureInline = async (
     razorpayOrderId: string,
     orderNumber: string,
     reason: string
   ) => {
     if (paymentHandledRef.current) return;
     paymentHandledRef.current = true;
+    setIsPaying(false);
+    setFailedOrderNumber(orderNumber);
+    setPaymentError(reason);
 
     try {
       await fetch("/api/checkout/fail", {
@@ -115,10 +121,6 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
     } catch {
       // Non-blocking audit call
     }
-
-    router.push(
-      `/checkout/failed?order=${encodeURIComponent(orderNumber)}&reason=${encodeURIComponent(reason)}`
-    );
   };
 
   const handlePayNow = async () => {
@@ -128,6 +130,7 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
     }
 
     setPaymentError(null);
+    setFailedOrderNumber(null);
 
     if (!settings.razorpay_enabled) {
       setPaymentError(
@@ -185,10 +188,10 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
         modal: {
           ondismiss: () => {
             if (!paymentHandledRef.current) {
-              void reportFailureAndRedirect(
+              void reportFailureInline(
                 orderData.razorpayOrderId,
                 orderData.orderNumber,
-                "Payment window was closed before completion."
+                "Payment window was closed before completion. You can retry payment anytime below."
               );
             }
           },
@@ -204,10 +207,11 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
             const verifyData = await verifyRes.json();
 
             if (!verifyRes.ok || !verifyData.success) {
-              router.push(
-                `/checkout/failed?order=${encodeURIComponent(orderData.orderNumber)}&reason=${encodeURIComponent(
-                  verifyData.error || "Payment signature verification failed."
-                )}`
+              setIsPaying(false);
+              setFailedOrderNumber(orderData.orderNumber);
+              setPaymentError(
+                verifyData.error ||
+                  "Payment signature verification failed. Please retry payment."
               );
               return;
             }
@@ -218,10 +222,10 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
               `/order-confirmation/${verifyData.orderNumber}?token=${encodeURIComponent(verifyData.accessToken)}`
             );
           } catch {
-            router.push(
-              `/checkout/failed?order=${encodeURIComponent(orderData.orderNumber)}&reason=${encodeURIComponent(
-                "Network error while confirming payment. If amount was debited, it will auto-refund or update within minutes."
-              )}`
+            setIsPaying(false);
+            setFailedOrderNumber(orderData.orderNumber);
+            setPaymentError(
+              "Network error while confirming payment. If amount was debited, it will auto-refund in 5–7 days or you can retry below."
             );
           }
         },
@@ -231,9 +235,9 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
         const reason =
           resp?.error?.description ||
           resp?.error?.reason ||
-          "Your bank or UPI app declined the payment.";
+          "Your bank or UPI app declined the payment. Please retry with another option.";
         rzp.close?.();
-        void reportFailureAndRedirect(
+        void reportFailureInline(
           orderData.razorpayOrderId,
           orderData.orderNumber,
           reason
@@ -343,9 +347,35 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
         {paymentError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+            className="mb-6 flex flex-col gap-3 rounded-3xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger sm:flex-row sm:items-center sm:justify-between sm:p-5"
           >
-            {paymentError}
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-semibold text-ink">
+                  Payment could not be completed
+                  {failedOrderNumber ? ` (${failedOrderNumber})` : ""}
+                </p>
+                <p className="mt-0.5 text-xs text-ink/80">{paymentError}</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePayNow}
+                disabled={isPaying || isMutating || !settings.razorpay_enabled}
+                className="izza-btn-primary inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{isPaying ? "Connecting…" : "Retry Payment"}</span>
+              </button>
+              <Link
+                href="/cart"
+                className="inline-flex min-h-[40px] items-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-ink hover:border-plum"
+              >
+                Back to Bag
+              </Link>
+            </div>
           </div>
         )}
 

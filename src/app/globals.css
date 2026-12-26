@@ -113,7 +113,7 @@ body {
 }
 
 .pb-safe {
-  padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.85rem));
+  padding-bottom: max(1.65rem, calc(env(safe-area-inset-bottom) + 1rem));
 }
 
 @media (prefers-reduced-motion: reduce) {

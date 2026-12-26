@@ -29,6 +29,7 @@ interface CheckoutClientProps {
 }
 
 export function CheckoutClient({
+  settings,
   userEmail,
   userName,
   userPhone,
@@ -223,6 +224,7 @@ export function CheckoutClient({
             values={values}
             errors={errors}
             savedAddresses={savedAddresses}
+            settings={settings}
             onChange={handleFieldChange}
             onBlurField={handleBlurField}
             onSelectSavedAddress={handleSelectSavedAddress}

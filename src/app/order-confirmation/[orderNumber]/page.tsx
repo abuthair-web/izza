@@ -79,7 +79,7 @@ export default async function OrderConfirmationPage({
         <BackButton fallbackHref="/shop" label="Back to Store" />
       </div>
       <CheckoutProgress currentStep={3} />
-      <ClearCartOnMount active={isPaid} />
+      <ClearCartOnMount active={isPaid} orderNumber={order.order_number} />
 
       <div
         role="status"

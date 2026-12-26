@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Star, Trash2, Upload, X } from "lucide-react";
 import type { Category, ProductWithDetails } from "@/types/commerce";
-import { formatINR } from "@/lib/pricing";
+import { calculateDiscountPercent, formatINR } from "@/lib/pricing";
 import { resolveColorHex } from "@/lib/variants";
 
 interface EditableVariant {
@@ -39,6 +39,25 @@ function slugify(input: string): string {
     .replace(/^-|-$/g, "");
 }
 
+const QUICK_SIZES = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"] as const;
+
+function buildAutoSku(
+  slugVal: string,
+  colorName: string,
+  size: string,
+  idx: number
+): string {
+  const clean = (s: string, maxLen: number) =>
+    s
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "")
+      .slice(0, maxLen);
+  const base = clean(slugVal, 8) || "IZZA";
+  const col = clean(colorName, 4) || "CLR";
+  const sz = clean(size, 4) || "SZ";
+  const uid = Date.now().toString(36).slice(-3).toUpperCase();
+  return `IZ-${base}-${col}-${sz}-${idx + 1}${uid}`;
+}
 const SUBCATEGORY_SUGGESTIONS = [
   "Side-Cut Kurti",
   "Umbrella-Cut Kurti",
@@ -85,6 +104,9 @@ export function AdminProductsClient({
   const [isActive, setIsActive] = useState(true);
   const [images, setImages] = useState<EditableImage[]>([]);
   const [variants, setVariants] = useState<EditableVariant[]>([]);
+  const [quickColor, setQuickColor] = useState("Red");
+  const [quickSizes, setQuickSizes] = useState<string[]>(["S", "M", "L", "XL"]);
+  const [dragOverGallery, setDragOverGallery] = useState(false);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -96,22 +118,18 @@ export function AdminProductsClient({
     setDescription("");
     setFabricCare("");
     setFitNotes("");
-    setBasePriceRupees("2499");
-    setComparePriceRupees("");
+    setBasePriceRupees("1299");
+    setComparePriceRupees("1599");
     setGstRate("12");
     setIsFeatured(false);
     setIsBestseller(false);
     setIsActive(true);
-    setImages([
-      {
-        color_name: "Ivory",
-        url: "/images/products/ivory-linen-dress.svg",
-        alt_text: "",
-      },
-    ]);
+    setImages([]);
+    setQuickColor("Berry Rose");
+    setQuickSizes(["S", "M", "L", "XL"]);
     setVariants([
       {
-        sku: `IZ-${Date.now().toString().slice(-4)}-S`,
+        sku: "",
         size: "S",
         color_name: "Ivory",
         color_hex: "#F5F0E6",
@@ -121,7 +139,7 @@ export function AdminProductsClient({
         is_active: true,
       },
       {
-        sku: `IZ-${Date.now().toString().slice(-4)}-M`,
+        sku: "",
         size: "M",
         color_name: "Ivory",
         color_hex: "#F5F0E6",
@@ -179,13 +197,19 @@ export function AdminProductsClient({
     setModalOpen(true);
   };
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+  const uploadFiles = async (files: File[]) => {
     if (files.length === 0) return;
+    const remainingSlots = Math.max(0, 10 - images.length);
+    const toUpload = files.slice(0, remainingSlots);
+    if (toUpload.length === 0) {
+      setError("Maximum 10 images allowed per product.");
+      return;
+    }
+
     setUploading(true);
     setError(null);
     try {
-      for (const file of files) {
+      for (const file of toUpload) {
         const formData = new FormData();
         formData.append("file", file);
         formData.append("folder", "products");
@@ -212,8 +236,60 @@ export function AdminProductsClient({
       setError("Network error uploading photo to Supabase bucket.");
     } finally {
       setUploading(false);
-      e.target.value = "";
     }
+  };
+
+  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    await uploadFiles(files);
+    e.target.value = "";
+  };
+
+  const handleSetCoverImage = (idx: number) => {
+    if (idx <= 0 || idx >= images.length) return;
+    setImages((prev) => [prev[idx], ...prev.filter((_, i) => i !== idx)]);
+  };
+
+  const handleMoveImage = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir;
+    if (target < 0 || target >= images.length) return;
+    setImages((prev) => {
+      const copy = [...prev];
+      const temp = copy[idx];
+      copy[idx] = copy[target];
+      copy[target] = temp;
+      return copy;
+    });
+  };
+
+  const handleAddQuickSizesForColor = () => {
+    const colorClean = quickColor.trim() || "Ivory";
+    const resolvedHex = resolveColorHex(colorClean) ?? "#F5F0E6";
+    if (quickSizes.length === 0) return;
+
+    setVariants((prev) => {
+      const next = [...prev];
+      for (const sz of quickSizes) {
+        const exists = next.some(
+          (v) =>
+            v.color_name.trim().toLowerCase() === colorClean.toLowerCase() &&
+            v.size.trim().toLowerCase() === sz.toLowerCase()
+        );
+        if (!exists) {
+          next.push({
+            sku: "",
+            size: sz,
+            color_name: colorClean,
+            color_hex: resolvedHex,
+            price_rupees: "",
+            stock_count: "10",
+            low_stock_threshold: "5",
+            is_active: true,
+          });
+        }
+      }
+      return next;
+    });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -246,9 +322,11 @@ export function AdminProductsClient({
           alt_text: img.alt_text.trim() || title.trim(),
           sort_order: idx + 1,
         })),
-      variants: variants.map((v) => ({
+      variants: variants.map((v, idx) => ({
         id: v.id,
-        sku: v.sku.trim(),
+        sku:
+          v.sku.trim() ||
+          buildAutoSku(slug || slugify(title), v.color_name, v.size, idx),
         size: v.size.trim(),
         color_name: v.color_name.trim(),
         color_hex: v.color_hex.trim() || "#1A1715",
@@ -512,46 +590,89 @@ export function AdminProductsClient({
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-ink">
-                  Price in INR (GST-Inclusive) *
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={basePriceRupees}
-                  onChange={(e) => setBasePriceRupees(e.target.value)}
-                  className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm tabular-nums"
-                />
-              </div>
+              <div className="sm:col-span-2 rounded-2xl border border-border bg-canvas/70 p-4 space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">
+                      Selling Price (₹) *
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      Actual price customers pay (GST-Inclusive)
+                    </p>
+                    <input
+                      type="number"
+                      min={1}
+                      required
+                      value={basePriceRupees}
+                      onChange={(e) => setBasePriceRupees(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm font-semibold tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">
+                      Striking Price / MRP (₹)
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      Original price crossed out to show discount
+                    </p>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="e.g. 1599"
+                      value={comparePriceRupees}
+                      onChange={(e) => setComparePriceRupees(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">
+                      Included GST %
+                    </label>
+                    <p className="text-[11px] text-muted">
+                      Tax rate included in Selling Price
+                    </p>
+                    <input
+                      type="number"
+                      min={0}
+                      max={28}
+                      value={gstRate}
+                      onChange={(e) => setGstRate(e.target.value)}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm tabular-nums"
+                    />
+                  </div>
+                </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink">
-                    Compare-at ₹
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={comparePriceRupees}
-                    onChange={(e) => setComparePriceRupees(e.target.value)}
-                    className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink">
-                    GST %
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={28}
-                    value={gstRate}
-                    onChange={(e) => setGstRate(e.target.value)}
-                    className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm tabular-nums"
-                  />
-                </div>
+                {(() => {
+                  const sellingPaise = Math.round((Number(basePriceRupees) || 0) * 100);
+                  const strikingPaise = Math.round((Number(comparePriceRupees) || 0) * 100);
+                  const pct = calculateDiscountPercent(sellingPaise, strikingPaise);
+                  if (pct > 0) {
+                    return (
+                      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-teal/25 bg-tint-teal px-3.5 py-2 text-xs">
+                        <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-white">
+                          {pct}% OFF
+                        </span>
+                        <span className="font-semibold text-ink tabular-nums">
+                          Selling: {formatINR(sellingPaise)}
+                        </span>
+                        <span className="text-muted line-through tabular-nums">
+                          {formatINR(strikingPaise)}
+                        </span>
+                        <span className="font-medium text-teal tabular-nums">
+                          Customer saves {formatINR(strikingPaise - sellingPaise)}
+                        </span>
+                      </div>
+                    );
+                  }
+                  if (comparePriceRupees && strikingPaise > 0 && strikingPaise <= sellingPaise) {
+                    return (
+                      <p className="text-[11px] font-medium text-danger">
+                        Set Striking Price higher than Selling Price to display a crossed-out discount badge.
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
 
               <div className="sm:col-span-2">
@@ -623,70 +744,142 @@ export function AdminProductsClient({
               </div>
             </div>
 
-            {/* Photos uploaded directly to Supabase Storage bucket */}
-            <div className="border-t border-border pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                    Product Photos (Supabase Bucket: izza-media)
-                  </h3>
-                  <p className="mt-0.5 text-[11px] text-muted">
-                    Select one or more photos to upload directly to Supabase Storage. Tag a color name so swatches switch photos.
-                  </p>
-                </div>
-                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 bg-ink px-4 text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-accent">
-                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{uploading ? "Uploading..." : "Upload Photos"}</span>
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp,image/avif"
-                    onChange={handleUploadImage}
-                    className="sr-only"
-                  />
-                </label>
+            {/* Image Gallery (Max 10, Cover Image selection + Drag & Drop Upload) */}
+            <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-plum">
+                  IMAGE GALLERY ({images.length}/10)
+                </h3>
+                <p className="text-xs text-muted">
+                  First image is the <strong className="text-ink">Cover Image</strong>
+                </p>
               </div>
 
+              <label
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverGallery(true);
+                }}
+                onDragLeave={() => setDragOverGallery(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOverGallery(false);
+                  void uploadFiles(Array.from(e.dataTransfer.files ?? []));
+                }}
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-7 text-center transition-colors ${
+                  dragOverGallery
+                    ? "border-accent bg-tint-rose/60"
+                    : "border-border bg-canvas/60 hover:border-plum"
+                }`}
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-plum shadow-2xs">
+                  <Upload className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="mt-3 text-sm font-semibold text-ink">
+                  {uploading
+                    ? "Uploading photos…"
+                    : "Click to upload or drag & drop image files"}
+                </span>
+                <span className="mt-1 text-xs text-muted">
+                  Supports JPG, PNG, WEBP (Max 5MB each). Click &ldquo;Set as Cover&rdquo; on any photo to make it your primary cover.
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  onChange={handleUploadImage}
+                  className="sr-only"
+                />
+              </label>
+
               {images.length === 0 ? (
-                <p className="mt-3 border border-dashed border-border bg-canvas py-6 text-center text-xs text-muted">
-                  No photos uploaded yet. Click &ldquo;Upload Photos&rdquo; to upload directly to Supabase.
-                </p>
+                <div className="rounded-2xl border border-dashed border-border bg-canvas/40 py-5 text-center text-xs text-muted">
+                  No images uploaded yet. Upload at least 1 product image to set your cover.
+                </div>
               ) : (
-                <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {images.map((img, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-3 border border-border bg-canvas p-2.5"
+                      className={`flex items-center gap-3 rounded-2xl border p-3 ${
+                        idx === 0
+                          ? "border-plum/45 bg-tint-plum/30"
+                          : "border-border bg-canvas"
+                      }`}
                     >
-                      <div className="relative h-20 w-16 shrink-0 overflow-hidden border border-border bg-stone">
+                      <div className="relative h-24 w-18 shrink-0 overflow-hidden rounded-xl border border-border bg-stone">
                         <Image
                           src={img.url}
                           alt={img.alt_text || title || "Product photo"}
                           fill
-                          sizes="64px"
+                          sizes="72px"
                           className="object-cover"
                         />
+                        {idx === 0 && (
+                          <span className="absolute inset-x-0 bottom-0 bg-plum/90 py-0.5 text-center text-[9px] font-bold uppercase tracking-wider text-white">
+                            Cover
+                          </span>
+                        )}
                       </div>
                       <div className="min-w-0 flex-1 space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {idx === 0 ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-plum px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                              <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+                              Cover Image
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSetCoverImage(idx)}
+                              className="inline-flex items-center gap-1 rounded-full border border-plum/35 bg-surface px-2.5 py-0.5 text-[10px] font-semibold text-plum transition-colors hover:bg-plum hover:text-white"
+                            >
+                              <Star className="h-2.5 w-2.5" aria-hidden="true" />
+                              Set as Cover
+                            </button>
+                          )}
+                          <div className="ml-auto flex items-center gap-1">
+                            {idx > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMoveImage(idx, -1)}
+                                aria-label="Move image earlier"
+                                className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface text-ink hover:border-plum"
+                              >
+                                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            )}
+                            {idx < images.length - 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMoveImage(idx, 1)}
+                                aria-label="Move image later"
+                                className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface text-ink hover:border-plum"
+                              >
+                                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
                         <input
-                          placeholder="Color tag (e.g. Berry Rose)"
+                          placeholder="Match Colour (e.g. Red)"
                           value={img.color_name}
                           onChange={(e) => {
                             const next = [...images];
                             next[idx] = { ...next[idx], color_name: e.target.value };
                             setImages(next);
                           }}
-                          className="h-9 w-full border border-border bg-white px-2.5 text-xs"
+                          className="h-8 w-full rounded-lg border border-border bg-surface px-2.5 text-xs"
                         />
                         <input
-                          placeholder="Alt description"
+                          placeholder="Alt text"
                           value={img.alt_text}
                           onChange={(e) => {
                             const next = [...images];
                             next[idx] = { ...next[idx], alt_text: e.target.value };
                             setImages(next);
                           }}
-                          className="h-9 w-full border border-border bg-white px-2.5 text-xs"
+                          className="h-8 w-full rounded-lg border border-border bg-surface px-2.5 text-xs"
                         />
                       </div>
                       <button
@@ -695,7 +888,7 @@ export function AdminProductsClient({
                           setImages((prev) => prev.filter((_, i) => i !== idx))
                         }
                         aria-label="Remove photo"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center text-danger hover:bg-white"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-danger hover:bg-danger/10"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -705,15 +898,15 @@ export function AdminProductsClient({
               )}
             </div>
 
-            {/* Size x Color Variants */}
-            <div className="border-t border-border pt-4">
+            {/* Sizes & Colours Explorer (SKU ID auto-managed behind the scenes) */}
+            <div className="border-t border-border pt-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                    Size &times; Color Variants
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-plum">
+                    Sizes &amp; Colours Available
                   </h3>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    Type any color name (like Red, Maroon, Pink, Navy, Green) and the color dot updates automatically.
+                    Add every size and colour shoppers can pick on the product page. Type any colour (like Red, Maroon, Pink) to auto-set its swatch.
                   </p>
                 </div>
                 <button
@@ -722,7 +915,7 @@ export function AdminProductsClient({
                     setVariants((prev) => [
                       ...prev,
                       {
-                        sku: `IZ-${Date.now().toString().slice(-4)}-${prev.length + 1}`,
+                        sku: "",
                         size: "M",
                         color_name: prev[0]?.color_name || "Ivory",
                         color_hex: prev[0]?.color_hex || "#F5F0E6",
@@ -733,13 +926,77 @@ export function AdminProductsClient({
                       },
                     ])
                   }
-                  className="min-h-[38px] rounded-full border border-ink px-4 text-xs font-semibold"
+                  className="min-h-[38px] rounded-full border border-ink px-4 text-xs font-semibold hover:bg-canvas"
                 >
-                  + Add Variant
+                  + Add Single Row
                 </button>
               </div>
 
-              <div className="mt-3 space-y-2.5">
+              {/* Quick Size x Colour Batch Builder */}
+              <div className="rounded-2xl border border-border bg-tint-plum/30 p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-plum">
+                    Quick Add Sizes for a Colour
+                  </span>
+                  <span className="text-[11px] font-medium text-muted">
+                    {Array.from(new Set(variants.map((v) => v.color_name.trim()).filter(Boolean))).length}{" "}
+                    colours &middot; {variants.length} size options
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex items-center gap-2 rounded-full border border-border bg-surface px-3 h-9">
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rounded-full border border-ink/20"
+                      style={{
+                        backgroundColor: resolveColorHex(quickColor) ?? "#B81D5B",
+                      }}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      value={quickColor}
+                      onChange={(e) => setQuickColor(e.target.value)}
+                      placeholder="Colour name (e.g. Red)"
+                      aria-label="Quick add colour name"
+                      className="w-32 bg-transparent text-xs focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_SIZES.map((sz) => {
+                      const active = quickSizes.includes(sz);
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() =>
+                            setQuickSizes((prev) =>
+                              prev.includes(sz)
+                                ? prev.filter((x) => x !== sz)
+                                : [...prev, sz]
+                            )
+                          }
+                          className={`min-h-[32px] rounded-full border px-2.5 text-[11px] font-semibold transition-colors ${
+                            active
+                              ? "border-plum bg-plum text-white"
+                              : "border-border bg-surface text-ink hover:border-plum"
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddQuickSizesForColor}
+                    className="izza-btn-teal min-h-[34px] rounded-full px-3.5 text-[11px] font-semibold"
+                  >
+                    + Add Selected Sizes
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
                 {variants.map((v, idx) => (
                   <div
                     key={idx}
@@ -754,9 +1011,9 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], size: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs sm:col-span-2"
+                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs font-semibold sm:col-span-2"
                     />
-                    <div className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 sm:col-span-3">
+                    <div className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 sm:col-span-4">
                       <span
                         className="h-4 w-4 shrink-0 rounded-full border border-ink/20"
                         style={{ backgroundColor: v.color_hex }}
@@ -792,20 +1049,9 @@ export function AdminProductsClient({
                       className="h-9 w-full cursor-pointer rounded-full border border-border bg-surface p-0.5 sm:col-span-1"
                     />
                     <input
-                      placeholder="SKU"
-                      required
-                      value={v.sku}
-                      onChange={(e) => {
-                        const next = [...variants];
-                        next[idx] = { ...next[idx], sku: e.target.value };
-                        setVariants(next);
-                      }}
-                      className="h-9 rounded-full border border-border bg-surface px-3 font-mono text-xs sm:col-span-2"
-                    />
-                    <input
                       type="number"
                       min={0}
-                      placeholder="Stock"
+                      placeholder="Stock qty"
                       required
                       value={v.stock_count}
                       onChange={(e) => {
@@ -818,14 +1064,14 @@ export function AdminProductsClient({
                     <input
                       type="number"
                       min={0}
-                      placeholder="Override ₹"
+                      placeholder="Override ₹ (opt)"
                       value={v.price_rupees}
                       onChange={(e) => {
                         const next = [...variants];
                         next[idx] = { ...next[idx], price_rupees: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs tabular-nums sm:col-span-1"
+                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs tabular-nums sm:col-span-2"
                     />
                     <button
                       type="button"
@@ -834,7 +1080,7 @@ export function AdminProductsClient({
                         setVariants((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label="Remove variant"
-                      className="flex h-9 items-center justify-center text-danger disabled:opacity-30 sm:col-span-1"
+                      className="flex h-9 items-center justify-center rounded-full text-danger hover:bg-danger/10 disabled:opacity-30 sm:col-span-1"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>

@@ -29,7 +29,7 @@ export function validateShippingForm(
   if (values.state.trim().length < 2) {
     errors.state = "Select your state.";
   }
-  if (!/^\d{6}$/.test(values.postal_code.trim())) {
+  if (!/^[1-9]\d{5}$/.test(values.postal_code.trim())) {
     errors.postal_code = "Enter a valid 6-digit PIN code.";
   }
 

@@ -74,7 +74,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-10 lg:pb-16">
+    <div className="mx-auto max-w-7xl px-4 py-6 pb-36 sm:px-6 lg:px-8 lg:py-10 lg:pb-16">
       <div className="mb-4">
         <BackButton fallbackHref="/shop" label="Back to Shop" />
       </div>

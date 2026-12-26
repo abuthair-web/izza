@@ -1,7 +1,8 @@
 "use client";
 
-import { Briefcase, Home, MapPin, ShieldCheck } from "lucide-react";
-import type { Address } from "@/types/commerce";
+import { AlertCircle, Briefcase, CheckCircle2, Home, MapPin, ShieldCheck } from "lucide-react";
+import { checkPincodeServiceability } from "@/lib/pincode";
+import type { Address, StoreSettings } from "@/types/commerce";
 
 export interface ShippingFormValues {
   email: string;
@@ -21,6 +22,7 @@ interface ShippingInformationStepProps {
   values: ShippingFormValues;
   errors: Partial<Record<keyof ShippingFormValues, string>>;
   savedAddresses: Address[];
+  settings?: Pick<StoreSettings, "flat_shipping_paise" | "free_shipping_threshold_paise">;
   onChange: <K extends keyof ShippingFormValues>(
     field: K,
     value: ShippingFormValues[K]
@@ -61,10 +63,18 @@ export function ShippingInformationStep({
   values,
   errors,
   savedAddresses,
+  settings,
   onChange,
   onBlurField,
   onSelectSavedAddress,
 }: ShippingInformationStepProps) {
+  const pinCheck =
+    values.postal_code.trim().length === 6 && !errors.postal_code
+      ? checkPincodeServiceability(
+          values.postal_code,
+          settings ?? { flat_shipping_paise: 0, free_shipping_threshold_paise: 0 }
+        )
+      : null;
   return (
     <section
       aria-labelledby="shipping-step-heading"
@@ -298,11 +308,21 @@ export function ShippingInformationStep({
                   : "border-border focus:border-ink"
               }`}
             />
-            {errors.postal_code && (
+            {errors.postal_code ? (
               <p id="checkout-pincode-error" className="mt-1 text-xs text-danger">
                 {errors.postal_code}
               </p>
-            )}
+            ) : pinCheck && pinCheck.status === "available" ? (
+              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-teal">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{pinCheck.message}</span>
+              </p>
+            ) : pinCheck && pinCheck.status === "unavailable" ? (
+              <p role="alert" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{pinCheck.message}</span>
+              </p>
+            ) : null}
           </div>
 
           <div>

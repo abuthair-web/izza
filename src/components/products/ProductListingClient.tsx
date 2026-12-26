@@ -723,10 +723,10 @@ export function ProductListingClient({
         </div>
       </div>
 
-      {/* Mobile Bottom-Sheet Filter Drawer */}
+      {/* Mobile Bottom-Sheet Filter Drawer (bounded SVH height + shrink-0 sticky Apply footer for iPhone Safari) */}
       {mobileFiltersOpen && (
         <div
-          className="fixed inset-0 z-50 flex h-dvh items-end lg:hidden"
+          className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Filter products"
@@ -737,9 +737,9 @@ export function ProductListingClient({
             onClick={() => setMobileFiltersOpen(false)}
             className="fixed inset-0 bg-ink/45"
           />
-          <div className="relative z-10 flex max-h-[86dvh] w-full flex-col rounded-t-3xl bg-surface shadow-2xl">
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
-            <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+          <div className="relative z-10 flex h-[82svh] max-h-[700px] w-full flex-col overflow-hidden rounded-t-3xl bg-surface shadow-2xl">
+            <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border" aria-hidden="true" />
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
               <h2 className="font-display text-2xl font-semibold text-ink">
                 Filter Products
               </h2>
@@ -753,7 +753,7 @@ export function ProductListingClient({
               </button>
             </div>
 
-            <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-5">
               {!hideCategoryFilter && (
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
@@ -1006,7 +1006,7 @@ export function ProductListingClient({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-border bg-canvas px-5 py-4 pb-safe">
+            <div className="shrink-0 grid grid-cols-2 gap-3 border-t border-border bg-canvas px-5 pt-3.5 pb-[max(1.75rem,calc(env(safe-area-inset-bottom)+1.15rem))] shadow-[0_-6px_20px_rgba(32,18,28,0.06)]">
               <button
                 type="button"
                 onClick={() => {
