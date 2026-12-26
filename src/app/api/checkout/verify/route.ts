@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateTrackingId } from "@/lib/tracking";
+import { notifyOrderConfirmedViaLoopInbox } from "@/lib/loopinbox-notify";
 import {
   getRazorpayClient,
   getRazorpaySecretKey,
@@ -143,6 +144,7 @@ export async function POST(request: Request) {
     order_id: string;
     order_number: string;
     access_token: string;
+    already_paid?: boolean;
   };
 
   // Create Tracking ID automatically upon confirmed payment
@@ -155,6 +157,15 @@ export async function POST(request: Request) {
     })
     .eq("id", finalized.order_id)
     .is("tracking_number", null);
+
+  // Send one-time WhatsApp confirmation through Loop Inbox CRM if newly paid
+  if (!finalized.already_paid) {
+    await notifyOrderConfirmedViaLoopInbox({
+      admin,
+      orderId: finalized.order_id,
+      trackingNumber: generatedTrackingId,
+    });
+  }
 
   return NextResponse.json({
     success: true,
