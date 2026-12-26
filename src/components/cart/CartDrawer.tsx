@@ -191,7 +191,7 @@ export function CartDrawer() {
         </div>
 
         {cart.items.length > 0 && (
-          <div className="border-t border-border bg-tint-rose/35 px-5 py-4 pb-safe">
+          <div className="border-t border-border bg-tint-rose/35 px-5 pt-4 pb-[max(1.75rem,calc(env(safe-area-inset-bottom)+1rem))]">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Subtotal (GST-inclusive)</span>
               <span className="font-semibold text-ink tabular-nums">
@@ -207,7 +207,7 @@ export function CartDrawer() {
                 onClick={closeDrawer}
                 className="izza-btn-primary flex min-h-[48px] w-full items-center justify-center rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em]"
               >
-                Checkout with Razorpay
+                Proceed to Checkout
               </Link>
               <Link
                 href="/cart"

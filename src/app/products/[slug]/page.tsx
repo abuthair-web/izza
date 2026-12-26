@@ -165,12 +165,24 @@ export default async function ProductDetailPage({
       />
 
       {related.length > 0 && (
-        <section className="border-t border-border bg-surface pb-24 lg:pb-16">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <h2 className="font-display text-3xl font-medium text-ink">
-              Complete the Wardrobe
-            </h2>
-            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-6">
+        <section className="border-t border-border bg-gradient-to-b from-tint-rose/35 to-canvas pb-32 lg:pb-14">
+          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3.5">
+              <h2 className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+                Similar &amp; Related Styles
+              </h2>
+              <a
+                href={
+                  product.category
+                    ? `/categories/${product.category.slug}`
+                    : "/shop"
+                }
+                className="rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-accent hover:border-accent"
+              >
+                View More
+              </a>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3.5 sm:gap-5 md:grid-cols-4">
               {related.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}

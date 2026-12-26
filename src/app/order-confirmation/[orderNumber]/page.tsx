@@ -6,6 +6,7 @@ import { CheckCircle2, Clock, PackageCheck, Truck } from "lucide-react";
 import { BackButton } from "@/components/layout/BackButton";
 import type { OrderItemRecord, OrderRecord, PaymentRecord } from "@/types/commerce";
 import { ClearCartOnMount } from "@/components/checkout/ClearCartOnMount";
+import { CheckoutProgress } from "@/components/checkout/CheckoutProgress";
 import { CopyOrderNumberButton } from "@/components/checkout/CopyOrderNumberButton";
 import { PrintReceiptButton } from "@/components/checkout/PrintReceiptButton";
 import { getCurrentSession } from "@/lib/auth";
@@ -73,28 +74,33 @@ export default async function OrderConfirmationPage({
   const payment = order.payments?.[0] ?? null;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+    <div className="mx-auto max-w-4xl px-4 py-8 pb-24 sm:px-6 lg:px-8 lg:py-12">
       <div className="mb-4">
         <BackButton fallbackHref="/shop" label="Back to Store" />
       </div>
+      <CheckoutProgress currentStep={3} />
       <ClearCartOnMount active={isPaid} />
 
       <div
         role="status"
         aria-live="polite"
-        className="border border-border bg-surface p-6 text-center sm:p-10"
+        className="rounded-3xl border border-border bg-surface p-6 text-center shadow-sm sm:p-10"
       >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-stone">
+        <div
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+            isPaid ? "bg-tint-teal" : "bg-tint-rose"
+          }`}
+        >
           {isPaid ? (
-            <CheckCircle2 className="h-8 w-8 text-success" aria-hidden="true" />
+            <CheckCircle2 className="h-8 w-8 text-teal" aria-hidden="true" />
           ) : (
             <Clock className="h-8 w-8 text-accent" aria-hidden="true" />
           )}
         </div>
 
-        <h1 className="mt-4 font-display text-3xl font-medium text-ink sm:text-4xl">
+        <h1 className="mt-4 font-display text-3xl font-semibold text-plum sm:text-4xl">
           {isPaid
-            ? "Thank you, your order is confirmed"
+            ? "Thank you for shopping with IZZA!"
             : isPending
             ? "Payment pending confirmation"
             : "Payment incomplete"}
@@ -113,9 +119,9 @@ export default async function OrderConfirmationPage({
           )}
         </p>
 
-        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 border border-border bg-canvas px-4 py-3">
-          <span className="text-xs uppercase tracking-[0.14em] text-muted">
-            Order Number
+        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-border bg-bg-elevated px-5 py-2.5">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+            Order ID
           </span>
           <span className="font-mono text-lg font-semibold text-ink select-all">
             {order.order_number}
@@ -126,14 +132,14 @@ export default async function OrderConfirmationPage({
 
       {/* Items + Breakdown */}
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="border border-border bg-surface p-6 lg:col-span-7">
-          <h2 className="font-display text-2xl font-medium text-ink">
+        <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm lg:col-span-7">
+          <h2 className="font-display text-2xl font-semibold text-plum">
             Items Ordered
           </h2>
           <ul className="mt-4 divide-y divide-border">
             {order.order_items.map((item) => (
               <li key={item.id} className="flex gap-4 py-4">
-                <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-stone">
+                <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded-2xl bg-stone">
                   <Image
                     src={
                       item.image_snapshot ||
@@ -200,8 +206,8 @@ export default async function OrderConfirmationPage({
 
         {/* Shipping, Payment & Next Steps */}
         <div className="space-y-6 lg:col-span-5">
-          <div className="border border-border bg-surface p-6 text-sm">
-            <h2 className="font-display text-2xl font-medium text-ink">
+          <div className="rounded-3xl border border-border bg-surface p-6 text-sm shadow-sm">
+            <h2 className="font-display text-2xl font-semibold text-plum">
               Delivery & Payment
             </h2>
             <div className="mt-4 space-y-4 text-xs leading-relaxed">
@@ -243,8 +249,8 @@ export default async function OrderConfirmationPage({
             </div>
           </div>
 
-          <div className="border border-border bg-surface p-6">
-            <h2 className="font-display text-xl font-medium text-ink">
+          <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm">
+            <h2 className="font-display text-xl font-semibold text-plum">
               What Happens Next
             </h2>
             <ol className="mt-4 space-y-3 text-xs">
@@ -273,7 +279,7 @@ export default async function OrderConfirmationPage({
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/shop"
-          className="inline-flex min-h-[48px] items-center bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white"
+          className="izza-btn-primary inline-flex min-h-[48px] items-center rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em]"
         >
           Continue Shopping
         </Link>

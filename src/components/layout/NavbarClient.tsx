@@ -93,7 +93,6 @@ export function NavbarClient({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  const topCategories = categories.slice(0, 5);
   const displayCount = cart.item_count > 99 ? "99+" : String(cart.item_count);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -152,7 +151,7 @@ export function NavbarClient({
         {/* Desktop navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex lg:items-center lg:gap-2"
+          className="hidden lg:flex lg:items-center lg:gap-1.5"
         >
           <Link
             href="/shop"
@@ -165,7 +164,7 @@ export function NavbarClient({
           >
             Shop All
           </Link>
-          {topCategories.map((cat, idx) => {
+          {categories.map((cat, idx) => {
             const href = `/categories/${cat.slug}`;
             const active = pathname === href;
             const hoverTone = [
@@ -376,69 +375,82 @@ export function NavbarClient({
 
             <nav
               aria-label="Mobile categories"
-              className="flex-1 overflow-y-auto px-5 py-4"
+              className="flex-1 overflow-y-auto px-5 py-4 space-y-6"
             >
-              <ul className="space-y-1">
-                <li>
-                  <Link
-                    href="/shop"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-ink hover:bg-tint-rose hover:text-accent"
-                  >
-                    Shop All Women&apos;s Clothing
-                  </Link>
-                </li>
-                {categories.map((cat) => (
-                  <li key={cat.id}>
+              <div>
+                <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+                  Shop
+                </p>
+                <ul className="mt-2 space-y-1">
+                  <li>
                     <Link
-                      href={`/categories/${cat.slug}`}
+                      href="/shop"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium text-ink hover:bg-tint-plum hover:text-plum"
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-semibold text-ink hover:bg-tint-rose hover:text-accent"
                     >
-                      {cat.name}
+                      Shop All Women&apos;s Clothing
                     </Link>
                   </li>
-                ))}
-                <li className="pt-3 border-t border-border">
-                  <Link
-                    href="/#visit-salem"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium text-teal hover:bg-tint-teal"
-                  >
-                    Visit Our Store
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/size-guide"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-muted hover:bg-tint-gold hover:text-ink"
-                  >
-                    Size Guide
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/about"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-muted hover:bg-canvas hover:text-ink"
-                  >
-                    About IZZA
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/contact"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-muted hover:bg-canvas hover:text-ink"
-                  >
-                    Contact &amp; Support
-                  </Link>
-                </li>
-              </ul>
+                  {categories.map((cat) => (
+                    <li key={cat.id}>
+                      <Link
+                        href={`/categories/${cat.slug}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium text-ink hover:bg-tint-plum hover:text-plum"
+                      >
+                        {cat.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="border-t border-border pt-4">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-teal">
+                  Information
+                </p>
+                <ul className="mt-2 space-y-1">
+                  <li>
+                    <Link
+                      href="/size-guide"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-ink hover:bg-tint-gold"
+                    >
+                      Size Guide
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/about"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-ink hover:bg-canvas"
+                    >
+                      About IZZA
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/contact"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm text-ink hover:bg-canvas"
+                    >
+                      Contact Us
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/#visit-salem"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium text-teal hover:bg-tint-teal"
+                    >
+                      Visit Our Store
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             </nav>
 
-            <div className="space-y-2 border-t border-border bg-tint-rose/50 px-5 py-4 pb-safe">
+            <div className="space-y-2 border-t border-border bg-tint-rose/50 px-5 pt-4 pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))]">
               <button
                 type="button"
                 onClick={() => {

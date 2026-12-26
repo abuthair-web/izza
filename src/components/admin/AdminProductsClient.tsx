@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Plus, Trash2, Upload, X } from "lucide-react";
 import type { Category, ProductWithDetails } from "@/types/commerce";
 import { formatINR } from "@/lib/pricing";
+import { resolveColorHex } from "@/lib/variants";
 
 interface EditableVariant {
   id?: string;
@@ -501,12 +502,13 @@ export function AdminProductsClient({
 
               <div>
                 <label className="block text-xs font-semibold text-ink">
-                  Subtitle / Fabric Tag
+                  Short Highlight Tag
                 </label>
                 <input
+                  placeholder="e.g., Breathable Modal Cotton • Yoke Embroidery"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-canvas px-3 text-sm"
                 />
               </div>
 
@@ -554,36 +556,39 @@ export function AdminProductsClient({
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-ink">
-                  Description *
+                  Product Details (Shown under &ldquo;Product Details&rdquo;) *
                 </label>
                 <textarea
                   rows={3}
                   required
+                  placeholder="Describe the cut, embroidery, sleeves, and how it drapes…"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1 w-full border border-border bg-canvas p-3 text-sm"
+                  className="mt-1 w-full rounded-xl border border-border bg-canvas p-3 text-sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink">
-                  Fabric & Care
+                  Fabric &amp; Wash Care (Shown under &ldquo;Fabric &amp; Fit&rdquo;)
                 </label>
                 <input
+                  placeholder="e.g., 100% Modal Cotton. Cold hand wash."
                   value={fabricCare}
                   onChange={(e) => setFabricCare(e.target.value)}
-                  className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-canvas px-3 text-sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink">
-                  Fit & Model Notes
+                  Size &amp; Fit Notes (Shown under &ldquo;Fabric &amp; Fit&rdquo;)
                 </label>
                 <input
+                  placeholder="e.g., Straight side-cut fit. Choose your regular size."
                   value={fitNotes}
                   onChange={(e) => setFitNotes(e.target.value)}
-                  className="mt-1 h-11 w-full border border-border bg-canvas px-3 text-sm"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-canvas px-3 text-sm"
                 />
               </div>
 
@@ -702,10 +707,15 @@ export function AdminProductsClient({
 
             {/* Size x Color Variants */}
             <div className="border-t border-border pt-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                  Size &times; Color Variants
-                </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                    Size &times; Color Variants
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    Type any color name (like Red, Maroon, Pink, Navy, Green) and the color dot updates automatically.
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() =>
@@ -723,7 +733,7 @@ export function AdminProductsClient({
                       },
                     ])
                   }
-                  className="min-h-[38px] border border-ink px-3 text-xs font-medium"
+                  className="min-h-[38px] rounded-full border border-ink px-4 text-xs font-semibold"
                 >
                   + Add Variant
                 </button>
@@ -733,7 +743,7 @@ export function AdminProductsClient({
                 {variants.map((v, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-2 gap-2 border border-border bg-canvas p-2.5 sm:grid-cols-12 items-center"
+                    className="grid grid-cols-2 gap-2 rounded-2xl border border-border bg-canvas p-3 sm:grid-cols-12 items-center"
                   >
                     <input
                       placeholder="Size (S/M/L)"
@@ -744,19 +754,32 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], size: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 border border-border bg-surface px-2 text-xs sm:col-span-2"
+                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs sm:col-span-2"
                     />
-                    <input
-                      placeholder="Color"
-                      required
-                      value={v.color_name}
-                      onChange={(e) => {
-                        const next = [...variants];
-                        next[idx] = { ...next[idx], color_name: e.target.value };
-                        setVariants(next);
-                      }}
-                      className="h-9 border border-border bg-surface px-2 text-xs sm:col-span-2"
-                    />
+                    <div className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 sm:col-span-3">
+                      <span
+                        className="h-4 w-4 shrink-0 rounded-full border border-ink/20"
+                        style={{ backgroundColor: v.color_hex }}
+                        aria-hidden="true"
+                      />
+                      <input
+                        placeholder="Color (e.g., Red)"
+                        required
+                        value={v.color_name}
+                        onChange={(e) => {
+                          const typed = e.target.value;
+                          const matchedHex = resolveColorHex(typed);
+                          const next = [...variants];
+                          next[idx] = {
+                            ...next[idx],
+                            color_name: typed,
+                            color_hex: matchedHex ?? next[idx].color_hex,
+                          };
+                          setVariants(next);
+                        }}
+                        className="h-9 w-full bg-transparent text-xs focus:outline-none"
+                      />
+                    </div>
                     <input
                       type="color"
                       aria-label="Color hex"
@@ -766,7 +789,7 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], color_hex: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 w-full cursor-pointer border border-border bg-surface p-0.5 sm:col-span-1"
+                      className="h-9 w-full cursor-pointer rounded-full border border-border bg-surface p-0.5 sm:col-span-1"
                     />
                     <input
                       placeholder="SKU"
@@ -777,7 +800,7 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], sku: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 border border-border bg-surface px-2 font-mono text-xs sm:col-span-3"
+                      className="h-9 rounded-full border border-border bg-surface px-3 font-mono text-xs sm:col-span-2"
                     />
                     <input
                       type="number"
@@ -790,7 +813,7 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], stock_count: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 border border-border bg-surface px-2 text-xs tabular-nums sm:col-span-2"
+                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs tabular-nums sm:col-span-2"
                     />
                     <input
                       type="number"
@@ -802,7 +825,7 @@ export function AdminProductsClient({
                         next[idx] = { ...next[idx], price_rupees: e.target.value };
                         setVariants(next);
                       }}
-                      className="h-9 border border-border bg-surface px-2 text-xs tabular-nums sm:col-span-1"
+                      className="h-9 rounded-full border border-border bg-surface px-3 text-xs tabular-nums sm:col-span-1"
                     />
                     <button
                       type="button"

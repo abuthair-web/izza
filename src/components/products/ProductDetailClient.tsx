@@ -2,20 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
   Maximize2,
+  MessageCircle,
   Minus,
   Plus,
   RotateCcw,
   Ruler,
+  Send,
+  Share2,
   ShieldCheck,
   Sparkles,
   Truck,
   X,
 } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import type { ProductWithDetails, StoreSettings } from "@/types/commerce";
 import { useCart } from "@/context/CartContext";
 import { BackButton } from "@/components/layout/BackButton";
@@ -69,6 +76,21 @@ export function ProductDetailClient({
   const [activeTab, setActiveTab] = useState<"details" | "fabric" | "shipping">("details");
   const [openAccordion, setOpenAccordion] = useState<string | null>("details");
   const [justAdded, setJustAdded] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const shareRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!shareOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (shareRef.current && !shareRef.current.contains(e.target as Node)) {
+        setShareOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [shareOpen]);
 
   const sizeOptions = useMemo(
     () => getSizeOptionsForColor(product.variants, selectedColor),
@@ -123,6 +145,39 @@ export function ProductDetailClient({
     }
   };
 
+  const handlePrevImage = () => {
+    if (galleryImages.length <= 1) return;
+    setActiveImageIdx((prev) =>
+      prev === 0 ? galleryImages.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextImage = () => {
+    if (galleryImages.length <= 1) return;
+    setActiveImageIdx((prev) =>
+      prev >= galleryImages.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const getProductShareUrl = () => {
+    if (typeof window !== "undefined") return window.location.href;
+    return `/products/${product.slug}`;
+  };
+
+  const handleCopyShareLink = async (instagramMode = false) => {
+    const url = getProductShareUrl();
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {
+      // Ignore clipboard failures
+    }
+    if (instagramMode) {
+      window.open(settings.instagram_url, "_blank", "noopener,noreferrer");
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedVariant || !inStock) return;
@@ -134,7 +189,7 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-10 lg:pb-12">
+    <div className="mx-auto max-w-7xl px-4 py-5 pb-8 sm:px-6 lg:px-8 lg:py-8 lg:pb-10">
       {/* Back & Breadcrumb */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <BackButton
@@ -201,25 +256,63 @@ export function ProductDetailClient({
               </div>
             )}
 
-            <div className="group relative aspect-[3/4] flex-1 overflow-hidden rounded-3xl border border-border bg-stone shadow-sm">
+            <div
+              className="group relative aspect-[3/4] sm:aspect-[4/5] flex-1 overflow-hidden rounded-3xl border border-border bg-surface shadow-sm"
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null) return;
+                const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                const diff = touchStartX.current - endX;
+                if (Math.abs(diff) > 40) {
+                  if (diff > 0) handleNextImage();
+                  else handlePrevImage();
+                }
+                touchStartX.current = null;
+              }}
+            >
               <Image
                 src={currentImage.url}
                 alt={currentImage.alt_text || `${product.title} in ${selectedColor}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="object-contain p-1.5 sm:p-2"
               />
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Previous product image"
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-md transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Next product image"
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-md transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-ink/75 px-3 py-1 text-[11px] font-medium text-white tabular-nums">
+                    {activeImageIdx + 1} / {galleryImages.length}
+                  </span>
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Zoom product photo"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-xs transition-colors hover:border-accent hover:text-accent"
+                className="absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-xs transition-colors hover:border-accent hover:text-accent"
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
               </button>
               {discountPct > 0 && (
-                <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white shadow-xs">
+                <span className="absolute left-3.5 top-3.5 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white shadow-xs">
                   {discountPct}% off
                 </span>
               )}
@@ -230,20 +323,95 @@ export function ProductDetailClient({
         {/* Right: Sticky Purchase Panel */}
         <div className="lg:col-span-5">
           <div className="rounded-3xl border border-border bg-surface p-5 shadow-xs sm:p-7 lg:sticky lg:top-24">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {product.category && (
-                <span className="font-semibold text-accent">
-                  {product.category.name}
-                </span>
-              )}
-              {product.category && product.subcategory && (
-                <span className="text-border" aria-hidden="true">/</span>
-              )}
-              {product.subcategory && (
-                <span className="text-muted">
-                  {product.subcategory}
-                </span>
-              )}
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {product.category && (
+                  <span className="font-semibold text-accent">
+                    {product.category.name}
+                  </span>
+                )}
+                {product.category && product.subcategory && (
+                  <span className="text-border" aria-hidden="true">/</span>
+                )}
+                {product.subcategory && (
+                  <span className="text-muted">
+                    {product.subcategory}
+                  </span>
+                )}
+              </div>
+
+              {/* Share Menu Button */}
+              <div ref={shareRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShareOpen((prev) => !prev)}
+                  aria-expanded={shareOpen}
+                  aria-label="Share this product"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Share</span>
+                </button>
+
+                {shareOpen && (
+                  <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-2xl border border-border bg-surface p-2 shadow-xl">
+                    <p className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
+                      Share via
+                    </p>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `${product.title} — ${getProductShareUrl()}`
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShareOpen(false)}
+                      className="flex min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium text-ink hover:bg-tint-teal hover:text-teal"
+                    >
+                      <MessageCircle className="h-4 w-4 text-teal" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleCopyShareLink(true);
+                      }}
+                      className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-xs font-medium text-ink hover:bg-tint-rose hover:text-accent"
+                    >
+                      <InstagramIcon className="h-4 w-4 text-accent" />
+                      <span>Instagram</span>
+                    </button>
+                    <a
+                      href={`https://t.me/share/url?url=${encodeURIComponent(
+                        getProductShareUrl()
+                      )}&text=${encodeURIComponent(product.title)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setShareOpen(false)}
+                      className="flex min-h-[40px] items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium text-ink hover:bg-tint-plum hover:text-plum"
+                    >
+                      <Send className="h-4 w-4 text-plum" aria-hidden="true" />
+                      <span>Telegram</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyShareLink(false)}
+                      className="flex min-h-[40px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-xs font-medium text-ink hover:bg-canvas"
+                    >
+                      {shareCopied ? (
+                        <>
+                          <Check className="h-4 w-4 text-success" aria-hidden="true" />
+                          <span className="font-semibold text-success">Link Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4 text-muted" aria-hidden="true" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
             <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               {product.title}
@@ -497,9 +665,9 @@ export function ProductDetailClient({
             <div className="mt-6 hidden lg:block">
               <div className="flex gap-6 border-b border-border" role="tablist">
                 {[
-                  { id: "details" as const, label: "Details" },
+                  { id: "details" as const, label: "Product Details" },
                   { id: "fabric" as const, label: "Fabric & Fit" },
-                  { id: "shipping" as const, label: "Delivery & Exchange" },
+                  { id: "shipping" as const, label: "Delivery & Returns" },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -553,23 +721,23 @@ export function ProductDetailClient({
             </div>
 
             {/* Mobile Accordions */}
-            <div className="mt-6 divide-y divide-border border-b border-border lg:hidden">
+            <div className="mt-5 divide-y divide-border border-b border-border lg:hidden">
               {[
                 {
                   id: "details",
-                  title: "Design Details",
+                  title: "Product Details",
                   body: product.description,
                 },
                 {
                   id: "fabric",
-                  title: "Fabric, Care & Fit",
+                  title: "Fabric & Fit",
                   body: [product.fabric_care, product.fit_notes]
                     .filter(Boolean)
                     .join(" "),
                 },
                 {
                   id: "shipping",
-                  title: "Delivery & Exchanges",
+                  title: "Delivery & Returns",
                   body: `Dispatched within 24–48 hours with ${settings.return_window_days}-day easy exchange and returns.`,
                 },
               ].map((sec) => {
