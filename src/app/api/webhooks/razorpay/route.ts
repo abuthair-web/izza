@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { generateTrackingId } from "@/lib/tracking";
-import { notifyOrderConfirmedViaLoopInbox } from "@/lib/loopinbox-notify";
 import { getRazorpayWebhookSecret } from "@/lib/razorpay";
 import { verifyRazorpayWebhookSignature } from "@/lib/razorpay-crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -108,28 +107,15 @@ export async function POST(request: Request) {
     );
 
     if (!rpcErr && Array.isArray(finalizedRows) && finalizedRows.length > 0) {
-      const row = finalizedRows[0] as {
-        order_id: string;
-        order_number: string;
-        already_paid?: boolean;
-      };
-      const generatedTrackingId = generateTrackingId(row.order_number);
+      const row = finalizedRows[0] as { order_id: string; order_number: string };
       await admin
         .from("orders")
         .update({
-          tracking_number: generatedTrackingId,
+          tracking_number: generateTrackingId(row.order_number),
           updated_at: new Date().toISOString(),
         })
         .eq("id", row.order_id)
         .is("tracking_number", null);
-
-      if (!row.already_paid) {
-        await notifyOrderConfirmedViaLoopInbox({
-          admin,
-          orderId: row.order_id,
-          trackingNumber: generatedTrackingId,
-        });
-      }
     }
 
     if (rpcErr?.message?.includes("INSUFFICIENT_STOCK")) {
