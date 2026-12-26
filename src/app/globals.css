@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --color-canvas: #faf8f5;
+  --color-canvas: #fdf8fa;
   --color-surface: #ffffff;
-  --color-stone: #f2ece4;
-  --color-ink: #181615;
-  --color-muted: #665e57;
-  --color-border: #e4ddd4;
-  --color-accent: #9f1d4c;
-  --color-accent-dark: #781237;
-  --color-plum: #4a1d47;
-  --color-teal: #14534b;
-  --color-gold: #8a611c;
+  --color-stone: #f5edf2;
+  --color-tint-rose: #fdf1f6;
+  --color-tint-plum: #f6eff9;
+  --color-tint-teal: #edf7f5;
+  --color-tint-gold: #fbf4ea;
+  --color-ink: #1f161d;
+  --color-muted: #62545e;
+  --color-border: #e8dce3;
+  --color-accent: #b81d5b;
+  --color-accent-dark: #8e1545;
+  --color-plum: #5b2167;
+  --color-teal: #0e7468;
+  --color-gold: #a66d19;
   --color-success: #166534;
   --color-danger: #b91c1c;
 }
@@ -20,6 +24,10 @@
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
   --color-stone: var(--color-stone);
+  --color-tint-rose: var(--color-tint-rose);
+  --color-tint-plum: var(--color-tint-plum);
+  --color-tint-teal: var(--color-tint-teal);
+  --color-tint-gold: var(--color-tint-gold);
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
@@ -54,9 +62,54 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Thin brand signature hairline derived from the IZZA butterfly mark */
+/* Signature multi-tone line and CTA treatments derived from the IZZA logo */
 .izza-brand-line {
-  background: linear-gradient(90deg, #9f1d4c 0%, #6d287b 45%, #14534b 100%);
+  background: linear-gradient(90deg, #e8367a 0%, #8b3d9e 48%, #0e7468 100%);
+}
+
+.izza-btn-primary {
+  background: linear-gradient(135deg, #b81d5b 0%, #6d287b 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(142, 21, 69, 0.55);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.izza-btn-primary:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 14px 28px -12px rgba(142, 21, 69, 0.65);
+  transform: translateY(-1px);
+}
+
+.izza-btn-teal {
+  background: linear-gradient(135deg, #0e7468 0%, #158f80 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(14, 116, 104, 0.45);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.izza-btn-teal:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.izza-btn-plum {
+  background: linear-gradient(135deg, #5b2167 0%, #8b3d9e 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -12px rgba(91, 33, 103, 0.45);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.izza-btn-plum:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.izza-hero-surface {
+  background: linear-gradient(135deg, #fff9fc 0%, #fcf1f6 48%, #eef7f5 100%);
+}
+
+.izza-store-band {
+  background: linear-gradient(135deg, #27132a 0%, #441946 52%, #113b36 100%);
 }
 
 .pb-safe {

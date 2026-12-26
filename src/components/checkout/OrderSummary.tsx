@@ -38,7 +38,7 @@ export function OrderSummary({
       <ul className="divide-y divide-border">
         {cart.items.map((item) => (
           <li key={item.id} className="flex items-center gap-3 py-3">
-            <div className="relative h-16 w-12 shrink-0 overflow-hidden bg-stone">
+            <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-xl border border-border bg-stone">
               <Image
                 src={item.image_url}
                 alt={`${item.product_title} in ${item.color_name}`}
@@ -94,13 +94,13 @@ export function OrderSummary({
                   }
                 }}
                 placeholder="Promo code"
-                className="h-11 flex-1 border border-border bg-canvas px-3.5 text-sm uppercase text-ink placeholder:normal-case focus:border-ink focus:outline-none"
+                className="h-11 flex-1 rounded-full border border-border bg-canvas px-4 text-sm uppercase text-ink placeholder:normal-case focus:border-accent focus:outline-none"
               />
               <button
                 type="button"
                 disabled={isMutating}
                 onClick={() => void handleApply()}
-                className="min-h-[44px] bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-accent"
+                className="izza-btn-plum min-h-[44px] rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em]"
               >
                 Apply
               </button>
@@ -154,20 +154,20 @@ export function OrderSummary({
 
         <div className="flex justify-between border-t border-border pt-3 text-base font-bold text-ink">
           <span>Amount Payable</span>
-          <span className="tabular-nums">{formatINR(cart.total_paise)}</span>
+          <span className="text-accent tabular-nums">{formatINR(cart.total_paise)}</span>
         </div>
       </div>
     </>
   );
 
   return (
-    <div className="border border-border bg-surface">
+    <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs">
       {/* Mobile collapsible header */}
       <button
         type="button"
         onClick={() => setMobileExpanded((prev) => !prev)}
         aria-expanded={mobileExpanded}
-        className="flex min-h-[56px] w-full items-center justify-between bg-stone/40 px-5 py-3 text-left lg:hidden"
+        className="flex min-h-[56px] w-full items-center justify-between bg-tint-rose/50 px-5 py-3 text-left lg:hidden"
       >
         <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink">
           <span>{mobileExpanded ? "Hide" : "Show"} Order Summary ({cart.item_count})</span>

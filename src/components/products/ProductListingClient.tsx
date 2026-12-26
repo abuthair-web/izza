@@ -203,12 +203,12 @@ export function ProductListingClient({
   return (
     <div>
       {/* Top Toolbar: Mobile Filter Trigger + Product Count + Separate Sort Control */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 shadow-2xs">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={openMobileDrawer}
-            className="inline-flex min-h-[44px] items-center gap-2 border border-ink bg-surface px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink lg:hidden"
+            className="izza-btn-primary inline-flex min-h-[42px] items-center gap-2 rounded-full px-4 text-xs font-semibold uppercase tracking-[0.12em] lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -236,7 +236,7 @@ export function ProductListingClient({
                 params.set("sort", e.target.value);
               })
             }
-            className="h-11 border border-border bg-surface px-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
+            className="h-10 rounded-full border border-border bg-canvas px-4 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -259,7 +259,7 @@ export function ProductListingClient({
                   key={`pill-type-${t}`}
                   type="button"
                   onClick={() => toggleMultiParam("type", t)}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-accent/30 bg-tint-rose px-3.5 text-xs font-medium text-accent"
                 >
                   <span>{label}</span>
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -271,7 +271,7 @@ export function ProductListingClient({
               key={`pill-size-${s}`}
               type="button"
               onClick={() => toggleMultiParam("size", s)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-plum/30 bg-tint-plum px-3.5 text-xs font-medium text-plum"
             >
               <span>Size: {s}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function ProductListingClient({
               key={`pill-color-${c}`}
               type="button"
               onClick={() => toggleMultiParam("color", c)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-teal/30 bg-tint-teal px-3.5 text-xs font-medium text-teal"
             >
               <span>Colour: {c}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -293,7 +293,7 @@ export function ProductListingClient({
               key={`pill-fabric-${f}`}
               type="button"
               onClick={() => toggleMultiParam("fabric", f)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-ink"
             >
               <span>Fabric: {f}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -304,7 +304,7 @@ export function ProductListingClient({
               key={`pill-occasion-${o}`}
               type="button"
               onClick={() => toggleMultiParam("occasion", o)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-ink"
             >
               <span>{o}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -314,7 +314,7 @@ export function ProductListingClient({
             <button
               type="button"
               onClick={() => setPriceRange("", "")}
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink tabular-nums"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-ink tabular-nums"
             >
               <span>
                 Price:{" "}
@@ -335,7 +335,7 @@ export function ProductListingClient({
                   params.delete("availability");
                 })
               }
-              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-medium text-ink"
             >
               <span>
                 {availabilityParam === "all"
@@ -348,29 +348,29 @@ export function ProductListingClient({
           <button
             type="button"
             onClick={clearAllFilters}
-            className="ml-1 text-xs font-semibold uppercase tracking-[0.08em] text-accent underline underline-offset-4 hover:text-ink"
+            className="ml-1 rounded-full bg-tint-rose px-3 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
           >
             Clear All
           </button>
         </div>
       )}
 
-      <div className="flex flex-col gap-10 lg:flex-row">
-        {/* Desktop Architectural Filter Sidebar */}
+      <div className="flex flex-col gap-7 lg:flex-row">
+        {/* Desktop Rounded Filter Sidebar */}
         <aside
           aria-label="Filter products"
           className="hidden w-64 shrink-0 lg:block"
         >
-          <div className="sticky top-24 space-y-6">
+          <div className="sticky top-24 space-y-5 rounded-3xl border border-border bg-surface p-5 shadow-xs">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+              <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-plum">
                 Filter Products
               </h2>
               {activeFilterCount > 0 && (
                 <button
                   type="button"
                   onClick={clearAllFilters}
-                  className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent hover:text-ink"
+                  className="rounded-full bg-tint-rose px-2.5 py-0.5 text-[11px] font-semibold text-accent hover:bg-accent hover:text-white"
                 >
                   Clear All
                 </button>
@@ -402,10 +402,10 @@ export function ProductListingClient({
                               toggleMultiParam("type", opt.id);
                             }
                           }}
-                          className={`flex w-full items-center justify-between py-1 text-left transition-colors ${
+                          className={`flex w-full items-center justify-between rounded-full px-2.5 py-1 text-left transition-colors ${
                             selected
-                              ? "font-semibold text-accent"
-                              : "text-muted hover:text-ink"
+                              ? "bg-tint-rose font-semibold text-accent"
+                              : "text-muted hover:bg-canvas hover:text-ink"
                           }`}
                         >
                           <span>{opt.label}</span>
@@ -437,10 +437,10 @@ export function ProductListingClient({
                         type="button"
                         onClick={() => toggleMultiParam("size", size)}
                         aria-pressed={selected}
-                        className={`min-h-[38px] border px-2 text-xs font-medium transition-colors ${
+                        className={`min-h-[38px] rounded-full border px-2 text-xs font-semibold transition-colors ${
                           selected
-                            ? "border-ink bg-ink text-white"
-                            : "border-border bg-surface text-ink hover:border-ink"
+                            ? "border-plum bg-plum text-white"
+                            : "border-border bg-canvas text-ink hover:border-plum hover:bg-tint-plum"
                         }`}
                       >
                         {size}
@@ -512,14 +512,14 @@ export function ProductListingClient({
                     const val = Number(e.target.value);
                     setPriceRange(minPriceParam, val >= sliderCeil ? "" : String(val));
                   }}
-                  className="w-full cursor-pointer accent-ink"
+                  className="w-full cursor-pointer accent-accent"
                 />
                 <div className="mt-1 flex justify-between text-[11px] text-muted tabular-nums">
                   <span>₹{sliderFloor}</span>
                   <span>₹{sliderCeil}+</span>
                 </div>
               </div>
-              <div className="mt-3 space-y-1.5 text-xs">
+              <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
                 {PRICE_BAND_OPTIONS.map((band) => {
                   const selected =
                     minPriceParam === (band.minRupees > 0 ? String(band.minRupees) : "") &&
@@ -538,8 +538,10 @@ export function ProductListingClient({
                           );
                         }
                       }}
-                      className={`block w-full py-0.5 text-left transition-colors ${
-                        selected ? "font-semibold text-accent" : "text-muted hover:text-ink"
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        selected
+                          ? "border-accent bg-tint-rose font-semibold text-accent"
+                          : "border-border bg-canvas text-muted hover:border-accent/50 hover:text-ink"
                       }`}
                     >
                       {band.label}
@@ -655,7 +657,7 @@ export function ProductListingClient({
         {/* Product Grid */}
         <div className="flex-1">
           {products.length === 0 ? (
-            <div className="border border-border bg-surface px-6 py-16 text-center">
+            <div className="rounded-3xl border border-border bg-surface px-6 py-16 text-center">
               <h2 className="font-display text-3xl text-ink">{emptyHeading}</h2>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted">{emptyMessage}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -663,14 +665,14 @@ export function ProductListingClient({
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                    className="izza-btn-primary min-h-[44px] rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em]"
                   >
                     Clear All
                   </button>
                 )}
                 <Link
                   href="/shop"
-                  className="inline-flex min-h-[44px] items-center border border-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-teal px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-teal hover:bg-tint-teal"
                 >
                   View In-Stock Collection
                 </Link>
@@ -678,7 +680,7 @@ export function ProductListingClient({
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-5">
                 {products.map((product, idx) => (
                   <ProductCard
                     key={product.id}
@@ -691,13 +693,13 @@ export function ProductListingClient({
               {totalPages > 1 && (
                 <nav
                   aria-label="Pagination"
-                  className="mt-12 flex items-center justify-center gap-2 border-t border-border pt-6"
+                  className="mt-10 flex items-center justify-center gap-2 border-t border-border pt-6"
                 >
                   {page > 1 && (
                     <Link
                       href={buildPageHref(page - 1)}
                       rel="prev"
-                      className="inline-flex min-h-[44px] items-center border border-border px-4 text-xs font-medium uppercase tracking-[0.12em] text-ink hover:border-ink"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-surface px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink hover:border-accent hover:text-accent"
                     >
                       Previous
                     </Link>
@@ -709,7 +711,7 @@ export function ProductListingClient({
                     <Link
                       href={buildPageHref(page + 1)}
                       rel="next"
-                      className="inline-flex min-h-[44px] items-center border border-border px-4 text-xs font-medium uppercase tracking-[0.12em] text-ink hover:border-ink"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-surface px-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink hover:border-accent hover:text-accent"
                     >
                       Next
                     </Link>
@@ -735,7 +737,7 @@ export function ProductListingClient({
             onClick={() => setMobileFiltersOpen(false)}
             className="fixed inset-0 bg-ink/45"
           />
-          <div className="relative z-10 flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl">
+          <div className="relative z-10 flex max-h-[86dvh] w-full flex-col rounded-t-3xl bg-surface shadow-2xl">
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
             <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
               <h2 className="font-display text-2xl font-semibold text-ink">
@@ -745,7 +747,7 @@ export function ProductListingClient({
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="flex h-11 w-11 items-center justify-center text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-tint-rose"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -778,9 +780,9 @@ export function ProductListingClient({
                               );
                             }
                           }}
-                          className={`min-h-[40px] border px-3 text-xs font-medium ${
+                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-medium ${
                             active
-                              ? "border-ink bg-ink text-white"
+                              ? "border-accent bg-accent text-white"
                               : "border-border bg-surface text-ink"
                           }`}
                         >
@@ -809,9 +811,9 @@ export function ProductListingClient({
                               prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
                             )
                           }
-                          className={`min-h-[44px] border text-xs font-medium ${
+                          className={`min-h-[44px] rounded-full border text-xs font-semibold ${
                             active
-                              ? "border-ink bg-ink text-white"
+                              ? "border-plum bg-plum text-white"
                               : "border-border bg-surface text-ink"
                           }`}
                         >
@@ -842,8 +844,8 @@ export function ProductListingClient({
                                 : [...prev, c.color_name]
                             )
                           }
-                          className={`inline-flex min-h-[42px] items-center gap-2 border px-3 text-xs ${
-                            active ? "border-ink bg-stone font-semibold" : "border-border"
+                          className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-3.5 text-xs ${
+                            active ? "border-teal bg-tint-teal font-semibold text-teal" : "border-border"
                           }`}
                         >
                           <span
@@ -878,7 +880,7 @@ export function ProductListingClient({
                     setDraftMaxPrice(val >= sliderCeil ? "" : String(val));
                   }}
                   aria-label="Mobile maximum price slider"
-                  className="mt-2.5 w-full accent-ink"
+                  className="mt-2.5 w-full accent-accent"
                 />
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {PRICE_BAND_OPTIONS.map((band) => {
@@ -898,9 +900,9 @@ export function ProductListingClient({
                             setDraftMaxPrice(maxStr);
                           }
                         }}
-                        className={`min-h-[42px] border px-2.5 text-xs ${
+                        className={`min-h-[42px] rounded-full border px-3 text-xs font-medium ${
                           active
-                            ? "border-ink bg-ink text-white"
+                            ? "border-accent bg-accent text-white"
                             : "border-border text-ink"
                         }`}
                       >
@@ -930,9 +932,9 @@ export function ProductListingClient({
                                 : [...prev, fabric]
                             )
                           }
-                          className={`min-h-[42px] border px-3 text-xs ${
+                          className={`min-h-[42px] rounded-full border px-3.5 text-xs font-medium ${
                             active
-                              ? "border-ink bg-ink text-white"
+                              ? "border-plum bg-plum text-white"
                               : "border-border bg-surface text-ink"
                           }`}
                         >
@@ -963,9 +965,9 @@ export function ProductListingClient({
                                 : [...prev, occ]
                             )
                           }
-                          className={`min-h-[42px] border px-3 text-xs ${
+                          className={`min-h-[42px] rounded-full border px-3.5 text-xs font-medium ${
                             active
-                              ? "border-ink bg-ink text-white"
+                              ? "border-teal bg-teal text-white"
                               : "border-border bg-surface text-ink"
                           }`}
                         >
@@ -991,7 +993,7 @@ export function ProductListingClient({
                       key={opt.id}
                       type="button"
                       onClick={() => setDraftAvailability(opt.id)}
-                      className={`min-h-[42px] border px-3 text-xs ${
+                      className={`min-h-[42px] rounded-full border px-3.5 text-xs font-medium ${
                         draftAvailability === opt.id
                           ? "border-ink bg-ink text-white"
                           : "border-border bg-surface text-ink"
@@ -1017,14 +1019,14 @@ export function ProductListingClient({
                   setDraftMaxPrice("");
                   setDraftAvailability("in-stock");
                 }}
-                className="min-h-[48px] border border-ink/30 bg-surface text-xs font-semibold uppercase tracking-[0.14em] text-ink"
+                className="min-h-[48px] rounded-full border border-border bg-surface text-xs font-semibold uppercase tracking-[0.14em] text-ink"
               >
                 Clear All
               </button>
               <button
                 type="button"
                 onClick={applyMobileDrawer}
-                className="min-h-[48px] bg-ink text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                className="izza-btn-primary min-h-[48px] rounded-full text-xs font-semibold uppercase tracking-[0.14em]"
               >
                 Apply Filters
               </button>

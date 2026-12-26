@@ -27,10 +27,10 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
   const secondaryImage = product.images[1]?.url ?? null;
 
   return (
-    <article className="group flex flex-col">
+    <article className="group flex flex-col rounded-3xl border border-border bg-surface p-2 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/35 hover:shadow-md sm:p-2.5">
       <Link
         href={`/products/${product.slug}`}
-        className="relative aspect-[3/4] w-full overflow-hidden bg-stone"
+        className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-stone"
       >
         <SafeImage
           src={primaryImage}
@@ -58,24 +58,24 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         )}
 
         {isOutOfStock ? (
-          <span className="absolute left-2.5 top-2.5 bg-ink px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-ink px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
             Sold Out
           </span>
         ) : discountPct > 0 ? (
-          <span className="absolute left-2.5 top-2.5 bg-surface/95 px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-accent">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-accent px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-xs">
             {discountPct}% off
           </span>
         ) : null}
       </Link>
 
-      <div className="mt-3 flex flex-1 flex-col justify-between">
+      <div className="mt-2.5 flex flex-1 flex-col justify-between px-1.5 pb-1">
         <div>
           {product.category && (
-            <p className="text-[11px] font-medium text-muted">
+            <p className="text-[11px] font-semibold text-plum">
               {product.category.name}
             </p>
           )}
-          <h3 className="mt-0.5 text-sm font-medium leading-snug text-ink line-clamp-2">
+          <h3 className="mt-0.5 text-sm font-semibold leading-snug text-ink line-clamp-2">
             <Link
               href={`/products/${product.slug}`}
               className="transition-colors hover:text-accent"
@@ -87,7 +87,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 tabular-nums">
-            <span className="text-sm font-semibold text-ink">
+            <span className="text-sm font-bold text-ink">
               {hasRange ? `From ${formatINR(minPaise)}` : formatINR(minPaise)}
             </span>
             {product.compare_at_price_paise &&
@@ -107,7 +107,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 <span
                   key={c.color_name}
                   title={c.color_name}
-                  className="h-3 w-3 rounded-full border border-ink/25"
+                  className="h-3.5 w-3.5 rounded-full border border-white ring-1 ring-ink/20"
                   style={{ backgroundColor: c.color_hex }}
                 />
               ))}

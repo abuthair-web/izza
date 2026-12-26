@@ -53,7 +53,7 @@ export default function CartPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-        <div className="flex h-16 w-16 items-center justify-center border border-border bg-stone text-ink">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-tint-rose text-accent">
           <ShoppingBag className="h-7 w-7" aria-hidden="true" />
         </div>
         <h1 className="mt-5 font-display text-4xl font-semibold text-ink">
@@ -64,7 +64,7 @@ export default function CartPage() {
         </p>
         <Link
           href="/shop"
-          className="mt-7 inline-flex min-h-[48px] items-center gap-2 bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
+          className="izza-btn-primary mt-7 inline-flex min-h-[48px] items-center gap-2 rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em]"
         >
           <span>Continue Shopping</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -80,13 +80,13 @@ export default function CartPage() {
       </div>
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="font-display text-4xl font-semibold text-ink">
+          <h1 className="font-display text-4xl font-semibold text-plum">
             Shopping Bag ({cart.item_count})
           </h1>
         </div>
         <Link
           href="/shop"
-          className="text-xs font-semibold uppercase tracking-[0.14em] text-ink underline decoration-border underline-offset-4 transition-colors hover:text-accent"
+          className="rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:border-accent hover:text-accent"
         >
           Continue Shopping
         </Link>
@@ -100,7 +100,7 @@ export default function CartPage() {
               <li key={item.id} className="flex gap-4 py-6 sm:gap-6">
                 <Link
                   href={`/products/${item.product_slug}`}
-                  className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden bg-stone sm:w-28"
+                  className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-2xl border border-border bg-stone sm:w-28"
                 >
                   <Image
                     src={item.image_url}
@@ -144,7 +144,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center border border-border bg-surface">
+                    <div className="inline-flex items-center rounded-full border border-border bg-surface">
                       <button
                         type="button"
                         disabled={isMutating}
@@ -154,7 +154,7 @@ export default function CartPage() {
                             : updateItemQuantity(item.id, item.quantity - 1)
                         }
                         aria-label={`Decrease quantity of ${item.product_title}`}
-                        className="flex h-10 w-10 items-center justify-center text-ink hover:bg-stone disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-tint-rose disabled:opacity-40"
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -166,7 +166,7 @@ export default function CartPage() {
                         disabled={isMutating || item.quantity >= item.stock_count}
                         onClick={() => updateItemQuantity(item.id, item.quantity + 1)}
                         aria-label={`Increase quantity of ${item.product_title}`}
-                        className="flex h-10 w-10 items-center justify-center text-ink hover:bg-stone disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-tint-rose disabled:opacity-40"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -191,7 +191,7 @@ export default function CartPage() {
 
         {/* Sticky Order Summary */}
         <div className="lg:col-span-5 xl:col-span-4">
-          <div className="border border-border bg-surface p-6 lg:sticky lg:top-24">
+          <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs lg:sticky lg:top-24">
             <h2 className="font-display text-2xl font-semibold text-ink">
               Order Summary
             </h2>
@@ -277,12 +277,12 @@ export default function CartPage() {
                         setPromoError(null);
                       }}
                       placeholder="e.g. IZZA10"
-                      className="h-11 flex-1 border border-border bg-canvas px-3.5 text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-ink focus:outline-none"
+                      className="h-11 flex-1 rounded-full border border-border bg-canvas px-4 text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-accent focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={isMutating}
-                      className="min-h-[44px] bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-accent disabled:opacity-40"
+                      className="izza-btn-plum min-h-[44px] rounded-full px-5 text-xs font-semibold uppercase tracking-[0.12em] disabled:opacity-40"
                     >
                       Apply
                     </button>
@@ -298,14 +298,14 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
+              className="izza-btn-primary mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em]"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
-              <ShieldCheck className="h-4 w-4 text-teal" aria-hidden="true" />
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs font-medium text-teal">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               <span>Encrypted Online Checkout via Razorpay</span>
             </div>
           </div>
@@ -325,7 +325,7 @@ export default function CartPage() {
           </div>
           <Link
             href="/checkout"
-            className="flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center bg-ink px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-accent"
+            className="izza-btn-primary flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em]"
           >
             Checkout Now
           </Link>

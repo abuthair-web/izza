@@ -16,11 +16,11 @@ export function PaymentInformationStep({
   return (
     <section
       aria-labelledby="payment-step-heading"
-      className="border border-border bg-surface"
+      className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-stone/60 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-tint-teal/75 px-5 py-4 sm:px-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center bg-ink text-xs font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal text-xs font-semibold text-white">
             2
           </span>
           <div>
@@ -35,7 +35,7 @@ export function PaymentInformationStep({
             </p>
           </div>
         </div>
-        <span className="text-xs font-medium text-muted">
+        <span className="text-xs font-medium text-teal">
           Step 2 of 2
         </span>
       </div>
@@ -48,9 +48,9 @@ export function PaymentInformationStep({
         ) : (
           <div className="space-y-3">
             <label
-              className={`flex cursor-pointer items-start gap-3.5 border p-4 transition-colors ${
+              className={`flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 transition-colors ${
                 selectedMethod === "RAZORPAY"
-                  ? "border-ink bg-canvas"
+                  ? "border-teal bg-tint-teal/40"
                   : "border-border bg-surface"
               }`}
             >

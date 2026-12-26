@@ -42,10 +42,13 @@ export function CartDrawer() {
         className="fixed inset-0 bg-ink/40 backdrop-blur-[1px] transition-opacity"
       />
 
-      <div className="relative z-10 flex h-full w-[90%] max-w-md flex-col bg-surface shadow-2xl">
-        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="relative z-10 flex h-full w-[90%] max-w-md flex-col rounded-l-3xl bg-surface shadow-2xl overflow-hidden">
+        <div className="izza-brand-line h-[3px] w-full shrink-0" aria-hidden="true" />
+        <div className="flex items-center justify-between border-b border-border bg-tint-rose/45 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="h-4 w-4 text-ink" aria-hidden="true" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-tint-rose text-accent">
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+            </span>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">
               Your Bag ({cart.item_count})
             </h2>
@@ -54,14 +57,14 @@ export function CartDrawer() {
             type="button"
             onClick={closeDrawer}
             aria-label="Close shopping bag"
-            className="flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-accent"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-tint-rose hover:text-accent"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {cart.free_shipping_threshold_paise > 0 && cart.items.length > 0 && (
-          <div className="border-b border-border bg-stone px-5 py-3 text-xs text-muted">
+          <div className="border-b border-border bg-tint-teal px-5 py-3 text-xs text-muted">
             {cart.amount_to_free_shipping_paise > 0 ? (
               <p>
                 Add{" "}
@@ -71,7 +74,7 @@ export function CartDrawer() {
                 more for complimentary shipping.
               </p>
             ) : (
-              <p className="font-medium text-teal">
+              <p className="font-semibold text-teal">
                 Complimentary shipping unlocked on your order.
               </p>
             )}
@@ -81,7 +84,7 @@ export function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {cart.items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center py-12">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center border border-border bg-stone text-ink">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-tint-rose text-accent">
                 <ShoppingBag className="h-6 w-6" aria-hidden="true" />
               </div>
               <p className="font-display text-2xl font-semibold text-ink">Your bag is empty</p>
@@ -91,7 +94,7 @@ export function CartDrawer() {
               <Link
                 href="/shop"
                 onClick={closeDrawer}
-                className="mt-6 inline-flex min-h-[46px] items-center justify-center bg-ink px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
+                className="izza-btn-primary mt-6 inline-flex min-h-[46px] items-center justify-center rounded-full px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em]"
               >
                 Shop Collection
               </Link>
@@ -103,7 +106,7 @@ export function CartDrawer() {
                   <Link
                     href={`/products/${item.product_slug}`}
                     onClick={closeDrawer}
-                    className="relative h-24 w-[72px] shrink-0 overflow-hidden bg-stone"
+                    className="relative h-24 w-[72px] shrink-0 overflow-hidden rounded-2xl border border-border bg-stone"
                   >
                     <Image
                       src={item.image_url}
@@ -145,7 +148,7 @@ export function CartDrawer() {
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-border bg-canvas">
+                      <div className="inline-flex items-center rounded-full border border-border bg-canvas">
                         <button
                           type="button"
                           disabled={isMutating}
@@ -155,7 +158,7 @@ export function CartDrawer() {
                               : updateItemQuantity(item.id, item.quantity - 1)
                           }
                           aria-label={`Decrease quantity of ${item.product_title}`}
-                          className="flex h-9 w-9 items-center justify-center text-ink hover:bg-white disabled:opacity-40"
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-white disabled:opacity-40"
                         >
                           <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -170,7 +173,7 @@ export function CartDrawer() {
                           disabled={isMutating || item.quantity >= item.stock_count}
                           onClick={() => updateItemQuantity(item.id, item.quantity + 1)}
                           aria-label={`Increase quantity of ${item.product_title}`}
-                          className="flex h-9 w-9 items-center justify-center text-ink hover:bg-white disabled:opacity-40"
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-white disabled:opacity-40"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -188,7 +191,7 @@ export function CartDrawer() {
         </div>
 
         {cart.items.length > 0 && (
-          <div className="border-t border-border bg-canvas px-5 py-4 pb-safe">
+          <div className="border-t border-border bg-tint-rose/35 px-5 py-4 pb-safe">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Subtotal (GST-inclusive)</span>
               <span className="font-semibold text-ink tabular-nums">
@@ -202,14 +205,14 @@ export function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={closeDrawer}
-                className="flex min-h-[48px] w-full items-center justify-center bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
+                className="izza-btn-primary flex min-h-[48px] w-full items-center justify-center rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em]"
               >
                 Checkout with Razorpay
               </Link>
               <Link
                 href="/cart"
                 onClick={closeDrawer}
-                className="flex min-h-[44px] w-full items-center justify-center border border-ink/30 bg-surface px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-plum/30 bg-surface px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-plum transition-colors hover:bg-tint-plum"
               >
                 View Full Bag
               </Link>

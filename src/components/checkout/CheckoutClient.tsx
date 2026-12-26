@@ -343,13 +343,13 @@ export function CheckoutClient({
         </div>
         <div className="mb-8 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
+            <h1 className="font-display text-3xl font-semibold text-plum sm:text-4xl">
               Checkout
             </h1>
           </div>
           <Link
             href="/cart"
-            className="text-xs font-semibold uppercase tracking-[0.12em] text-ink underline decoration-border underline-offset-4 transition-colors hover:text-accent"
+            className="rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
           >
             Edit Bag
           </Link>
@@ -399,7 +399,7 @@ export function CheckoutClient({
               <button
                 type="submit"
                 disabled={submitting || !settings.razorpay_enabled}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2 bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:opacity-45"
+                className="izza-btn-primary flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em] disabled:opacity-45"
               >
                 <Lock className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -439,7 +439,7 @@ export function CheckoutClient({
             <button
               type="submit"
               disabled={submitting || !settings.razorpay_enabled}
-              className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:opacity-45"
+              className="izza-btn-primary flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] disabled:opacity-45"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
               <span>

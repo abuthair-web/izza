@@ -68,11 +68,11 @@ export function ShippingInformationStep({
   return (
     <section
       aria-labelledby="shipping-step-heading"
-      className="border border-border bg-surface"
+      className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xs"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-stone/60 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-tint-plum/70 px-5 py-4 sm:px-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center bg-ink text-xs font-semibold text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-plum text-xs font-semibold text-white">
             1
           </span>
           <div>
@@ -88,7 +88,7 @@ export function ShippingInformationStep({
           </div>
         </div>
 
-        <span className="text-xs font-medium text-muted">
+        <span className="text-xs font-medium text-plum">
           Step 1 of 2
         </span>
       </div>

@@ -183,9 +183,9 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
                     aria-label={`View photo ${idx + 1} of ${product.title}`}
-                    className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden border bg-stone transition-opacity sm:w-full ${
+                    className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-2xl border bg-stone transition-opacity sm:w-full ${
                       idx === activeImageIdx
-                        ? "border-ink opacity-100"
+                        ? "border-accent ring-2 ring-accent/35 opacity-100"
                         : "border-border opacity-65 hover:opacity-100"
                     }`}
                   >
@@ -201,7 +201,7 @@ export function ProductDetailClient({
               </div>
             )}
 
-            <div className="group relative aspect-[3/4] flex-1 overflow-hidden border border-border bg-stone">
+            <div className="group relative aspect-[3/4] flex-1 overflow-hidden rounded-3xl border border-border bg-stone shadow-sm">
               <Image
                 src={currentImage.url}
                 alt={currentImage.alt_text || `${product.title} in ${selectedColor}`}
@@ -214,12 +214,12 @@ export function ProductDetailClient({
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Zoom product photo"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center border border-border bg-white/95 text-ink transition-colors hover:border-ink hover:text-accent"
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-xs transition-colors hover:border-accent hover:text-accent"
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
               </button>
               {discountPct > 0 && (
-                <span className="absolute left-4 top-4 bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white shadow-xs">
                   {discountPct}% off
                 </span>
               )}
@@ -229,7 +229,7 @@ export function ProductDetailClient({
 
         {/* Right: Sticky Purchase Panel */}
         <div className="lg:col-span-5">
-          <div className="border border-border bg-surface p-5 sm:p-7 lg:sticky lg:top-24">
+          <div className="rounded-3xl border border-border bg-surface p-5 shadow-xs sm:p-7 lg:sticky lg:top-24">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {product.category && (
                 <span className="font-semibold text-accent">
@@ -333,14 +333,14 @@ export function ProductDetailClient({
                           <label
                             htmlFor={id}
                             title={c.color_name}
-                            className={`flex h-11 min-w-[44px] cursor-pointer items-center gap-2 border px-3.5 text-xs transition-colors ${
+                            className={`flex h-11 min-w-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs transition-colors ${
                               active
-                                ? "border-ink bg-stone font-semibold text-ink"
-                                : "border-border bg-surface text-muted hover:border-ink/50"
+                                ? "border-accent bg-tint-rose font-semibold text-accent ring-1 ring-accent/30"
+                                : "border-border bg-surface text-muted hover:border-accent/50"
                             }`}
                           >
                             <span
-                              className="h-4 w-4 rounded-full border border-ink/25"
+                              className="h-4 w-4 rounded-full border border-white ring-1 ring-ink/25"
                               style={{ backgroundColor: c.color_hex }}
                             />
                             <span>{c.color_name}</span>
@@ -365,7 +365,7 @@ export function ProductDetailClient({
                     <button
                       type="button"
                       onClick={() => setSizeGuideOpen(true)}
-                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-muted underline underline-offset-4 hover:text-accent"
                     >
                       <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Size Guide</span>
@@ -390,12 +390,12 @@ export function ProductDetailClient({
                           />
                           <label
                             htmlFor={id}
-                            className={`flex min-h-[44px] cursor-pointer items-center justify-center border text-xs font-semibold transition-colors ${
+                            className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border text-xs font-semibold transition-colors ${
                               !opt.in_stock
                                 ? "cursor-not-allowed border-border/60 bg-stone/60 text-muted line-through opacity-60"
                                 : active
-                                ? "border-ink bg-ink text-white"
-                                : "border-border bg-surface text-ink hover:border-ink"
+                                ? "border-plum bg-plum text-white"
+                                : "border-border bg-surface text-ink hover:border-plum hover:bg-tint-plum"
                             }`}
                           >
                             {opt.size}
@@ -409,12 +409,12 @@ export function ProductDetailClient({
 
               {/* Quantity + Primary Add to Bag CTA */}
               <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="inline-flex h-[52px] items-center justify-between border border-border bg-canvas sm:w-36">
+                <div className="inline-flex h-[52px] items-center justify-between rounded-full border border-border bg-canvas px-1 sm:w-36">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="flex h-full w-11 items-center justify-center text-ink transition-colors hover:bg-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-white"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -434,7 +434,7 @@ export function ProductDetailClient({
                       )
                     }
                     aria-label="Increase quantity"
-                    className="flex h-full w-11 items-center justify-center text-ink transition-colors hover:bg-white disabled:opacity-40"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-white disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -443,7 +443,7 @@ export function ProductDetailClient({
                 <button
                   type="submit"
                   disabled={!selectedVariant || !inStock || isMutating}
-                  className="flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-45"
+                  className="izza-btn-primary flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {justAdded ? (
                     <>
@@ -464,8 +464,8 @@ export function ProductDetailClient({
             </form>
 
             {/* Boutique Assurance Note */}
-            <div className="mt-5 flex items-start gap-2.5 border border-border bg-stone p-3.5 text-xs text-muted">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-teal/20 bg-tint-teal/75 p-3.5 text-xs text-muted">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
               <p>
                 <strong className="text-ink">Quality Checked:</strong> Inspected for fabric finish and tailoring at our Salem boutique prior to dispatch.
               </p>
@@ -619,7 +619,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={openDrawer}
-                className="min-h-[46px] shrink-0 border border-ink px-3.5 text-xs font-semibold text-ink"
+                className="min-h-[46px] shrink-0 rounded-full border border-plum/30 bg-tint-plum px-3.5 text-xs font-semibold text-plum"
               >
                 Bag ({cart.item_count})
               </button>
@@ -635,7 +635,7 @@ export function ProductDetailClient({
                   setTimeout(() => setJustAdded(false), 1800);
                 }
               }}
-              className="min-h-[46px] flex-1 max-w-[190px] bg-ink px-4 text-xs font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-accent disabled:opacity-40"
+              className="izza-btn-primary min-h-[46px] flex-1 max-w-[190px] rounded-full px-4 text-xs font-semibold uppercase tracking-[0.13em] disabled:opacity-40"
             >
               {justAdded
                 ? "Added!"
