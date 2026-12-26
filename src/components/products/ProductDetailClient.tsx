@@ -40,7 +40,7 @@ export function ProductDetailClient({
   settings,
   initialVariantId,
 }: ProductDetailClientProps) {
-  const { addItem, isMutating } = useCart();
+  const { addItem, cart, openDrawer, isMutating } = useCart();
 
   const colors = useMemo(() => getColorOptions(product.variants), [product.variants]);
 
@@ -134,7 +134,7 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-10 lg:pb-12">
       {/* Back & Breadcrumb */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <BackButton
@@ -612,29 +612,47 @@ export function ProductDetailClient({
 
       {/* Mobile Sticky Purchase Bar with Safe-Area Inset */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/20 bg-white/95 px-4 pt-3 pb-safe shadow-[0_-10px_30px_-15px_rgba(92,34,104,0.22)] backdrop-blur-md lg:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs text-muted">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] text-muted">
               {selectedColor} · {selectedSize || "Pick Size"}
             </p>
             <p className="text-base font-bold text-ink tabular-nums">
               {formatINR(displayPricePaise)}
             </p>
           </div>
-          <button
-            type="button"
-            disabled={!selectedVariant || !inStock || isMutating}
-            onClick={() => selectedVariant && inStock && addItem(selectedVariant.id, 1)}
-            className="izza-cta-gradient min-h-[48px] flex-1 max-w-[220px] rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-40"
-          >
-            {justAdded
-              ? "Added"
-              : !inStock
-              ? "Sold Out"
-              : isMutating
-              ? "Adding..."
-              : "Add to Bag"}
-          </button>
+          <div className="flex flex-1 items-center justify-end gap-2">
+            {cart.item_count > 0 && (
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="min-h-[46px] shrink-0 rounded-full border border-plum/30 bg-tint-plum px-3.5 text-xs font-semibold text-plum"
+              >
+                Bag ({cart.item_count})
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={!selectedVariant || !inStock || isMutating}
+              onClick={async () => {
+                if (!selectedVariant || !inStock) return;
+                const ok = await addItem(selectedVariant.id, 1);
+                if (ok) {
+                  setJustAdded(true);
+                  setTimeout(() => setJustAdded(false), 1800);
+                }
+              }}
+              className="izza-cta-gradient min-h-[46px] flex-1 max-w-[190px] rounded-full px-4 text-xs font-semibold uppercase tracking-[0.13em] text-white disabled:opacity-40"
+            >
+              {justAdded
+                ? "Added!"
+                : !inStock
+                ? "Sold Out"
+                : isMutating
+                ? "Adding..."
+                : "Add to Bag"}
+            </button>
+          </div>
         </div>
       </div>
 

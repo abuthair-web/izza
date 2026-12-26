@@ -14,24 +14,11 @@ import { DEFAULT_STORE_SETTINGS, getCatalogProducts, getStoreSettings } from "@/
 
 export const dynamic = "force-dynamic";
 
-const SILHOUETTE_QUICK_LINKS = [
-  { label: "Side-Cut Kurtis", href: "/categories/kurtis-suits?sub=Side-Cut%20Kurti" },
-  { label: "Umbrella-Cut Kurtis", href: "/categories/kurtis-suits?sub=Umbrella-Cut%20Kurti" },
-  { label: "2pc & 3pc Kurti Sets", href: "/categories/kurtis-suits?sub=3-Piece%20Kurti%20Set" },
-  { label: "Chudidhar Materials", href: "/categories/kurtis-suits?sub=Unstitched%20Chudidhar%20Material" },
-  { label: "Western Tops", href: "/categories/western-casual-wear?sub=Western%20Top" },
-  { label: "Co-ord Sets", href: "/categories/western-casual-wear?sub=Co-ord%20Set" },
-  { label: "Maxi Dresses", href: "/categories/western-casual-wear?sub=Maxi%20Dress" },
-  { label: "Palazzo Pants", href: "/categories/bottom-wear?sub=Palazzo%20Pant" },
-  { label: "Patiyala & Straight", href: "/categories/bottom-wear" },
-  { label: "Leggings, Jeggings & Jeans", href: "/categories/bottom-wear?sub=Jeans" },
-];
-
 export default async function HomePage() {
   const [settings, featuredCatalog, bestsellerCatalog] = await Promise.all([
     getStoreSettings(),
-    getCatalogProducts({ featuredOnly: true, limit: 4 }),
-    getCatalogProducts({ bestsellerOnly: true, limit: 4 }),
+    getCatalogProducts({ featuredOnly: true, limit: 8 }),
+    getCatalogProducts({ bestsellerOnly: true, limit: 8 }),
   ]);
 
   const showcaseCards =
@@ -127,7 +114,7 @@ export default async function HomePage() {
                 href="#visit-salem"
                 className="inline-flex min-h-[48px] items-center rounded-full border border-plum/25 bg-white/95 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-plum shadow-xs transition hover:border-plum hover:bg-tint-plum"
               >
-                Salem Boutique
+                Visit Our Store
               </a>
             </div>
 
@@ -323,28 +310,6 @@ export default async function HomePage() {
             );
           })}
         </div>
-
-        {/* Silhouette Quick Filter Strip */}
-        <div className="mt-8 flex items-center gap-2.5 overflow-x-auto pb-2">
-          {SILHOUETTE_QUICK_LINKS.map((item, idx) => {
-            const pillStyles = [
-              "border-accent/20 hover:border-accent hover:bg-tint-rose hover:text-accent",
-              "border-plum/20 hover:border-plum hover:bg-tint-plum hover:text-plum",
-              "border-teal/20 hover:border-teal hover:bg-tint-teal hover:text-teal",
-              "border-coral/20 hover:border-coral hover:bg-tint-coral hover:text-coral",
-              "border-gold/25 hover:border-gold hover:bg-tint-gold hover:text-gold",
-            ][idx % 5];
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`inline-flex min-h-[40px] shrink-0 items-center rounded-full border bg-white px-4 text-xs font-semibold text-ink shadow-xs transition ${pillStyles}`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
       </section>
 
       {/* Trust Strip */}
@@ -472,18 +437,18 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 5. Salem Flagship Boutique & Instagram Strip */}
+      {/* 5. Visit Our Store — Salem Flagship & Embedded Google Map */}
       <section
         id="visit-salem"
         className="izza-boutique-gradient border-t border-border text-white"
       >
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
-          <div className="space-y-4 lg:col-span-7">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
+          <div className="space-y-4 lg:col-span-5">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">
-              Flagship Boutique • Salem
+              Visit Our Store • Salem
             </p>
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">
-              Visit IZZA Womenswear in Salem, or shop online 24/7.
+              Visit IZZA Womens Wear in Salem, or shop online 24/7.
             </h2>
             <div className="space-y-2.5 text-sm text-white/85">
               <p className="flex items-start gap-2.5">
@@ -500,24 +465,39 @@ export default async function HomePage() {
                 </a>
               </p>
             </div>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <a
+                href={settings.instagram_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-white px-5 text-xs font-semibold uppercase tracking-[0.13em] text-ink shadow-lg transition hover:bg-tint-rose"
+              >
+                <InstagramIcon className="h-4 w-4 text-accent" />
+                <span>Follow @izzasalemwomenswear</span>
+              </a>
+              <Link
+                href="/size-guide"
+                className="inline-flex min-h-[46px] items-center rounded-full border border-white/35 bg-white/10 px-5 text-xs font-semibold uppercase tracking-[0.13em] text-white backdrop-blur-xs transition hover:border-white hover:bg-white/20"
+              >
+                Size Guide
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-            <a
-              href={settings.instagram_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-white px-6 text-xs font-semibold uppercase tracking-[0.14em] text-ink shadow-lg transition hover:bg-tint-rose"
-            >
-              <InstagramIcon className="h-4 w-4 text-accent" />
-              <span>Follow @izzasalemwomenswear</span>
-            </a>
-            <Link
-              href="/size-guide"
-              className="inline-flex min-h-[48px] items-center rounded-full border border-white/35 bg-white/10 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-xs transition hover:border-white hover:bg-white/20"
-            >
-              Size Guide
-            </Link>
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-1.5 shadow-2xl">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15629.112084325516!2d78.10605943789082!3d11.674698125464793!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3babf06f855c392f%3A0xbae06745186917ab!2sIZZA%20Womens%20Wear!5e0!3m2!1sen!2sin!4v1798269726172!5m2!1sen!2sin"
+                width="600"
+                height="450"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="IZZA Womens Wear Salem Store Google Map"
+                className="h-[260px] w-full rounded-xl sm:h-[320px] lg:h-[350px]"
+              />
+            </div>
           </div>
         </div>
       </section>

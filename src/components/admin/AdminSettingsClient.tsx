@@ -3,12 +3,18 @@
 import Image from "next/image";
 import { useState } from "react";
 import { CheckCircle2, Lock, Upload } from "lucide-react";
-import type { ShowcaseCard, StoreSettings } from "@/types/commerce";
+import type { Category, ShowcaseCard, StoreSettings } from "@/types/commerce";
+import type { AdminHomepageProductOption } from "@/app/admin/settings/page";
+import { formatINR } from "@/lib/pricing";
 
 export function AdminSettingsClient({
   initialSettings,
+  products = [],
+  categories = [],
 }: {
   initialSettings: StoreSettings;
+  products?: AdminHomepageProductOption[];
+  categories?: Category[];
 }) {
   const [storeName, setStoreName] = useState(initialSettings.store_name);
   const [tagline, setTagline] = useState(initialSettings.tagline);
@@ -40,6 +46,13 @@ export function AdminSettingsClient({
   const [showcaseCards, setShowcaseCards] = useState<ShowcaseCard[]>(
     initialSettings.showcase_cards
   );
+  const [trendingIds, setTrendingIds] = useState<string[]>(() =>
+    products.filter((p) => p.is_featured).map((p) => p.id)
+  );
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    products.filter((p) => p.is_bestseller).map((p) => p.id)
+  );
+  const [curationSearch, setCurationSearch] = useState("");
 
   const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
   const [uploadedFlags, setUploadedFlags] = useState<Record<string, boolean>>({});
@@ -84,40 +97,54 @@ export function AdminSettingsClient({
     setStatus(null);
     setError(null);
     try {
-      const res = await fetch("/api/admin/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          store_name: storeName.trim(),
-          tagline: tagline.trim(),
-          support_email: supportEmail.trim(),
-          support_phone: supportPhone.trim(),
-          store_address: storeAddress.trim(),
-          instagram_url: instagramUrl.trim(),
-          gstin: gstin.trim() || null,
-          flat_shipping_paise: Math.max(
-            0,
-            Math.round(Number(flatShippingRupees || 0) * 100)
-          ),
-          free_shipping_threshold_paise: Math.max(
-            0,
-            Math.round(Number(freeThresholdRupees || 0) * 100)
-          ),
-          return_window_days: Number.parseInt(returnDays, 10) || 7,
-          announcement_text: announcement.trim(),
-          razorpay_enabled: razorpayEnabled,
-          hero_image_url: heroImageUrl.trim(),
-          hero_eyebrow: heroEyebrow.trim(),
-          hero_title: heroTitle.trim(),
-          hero_subtitle: heroSubtitle.trim(),
-          showcase_cards: showcaseCards,
+      const [settingsRes, curationRes] = await Promise.all([
+        fetch("/api/admin/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            store_name: storeName.trim(),
+            tagline: tagline.trim(),
+            support_email: supportEmail.trim(),
+            support_phone: supportPhone.trim(),
+            store_address: storeAddress.trim(),
+            instagram_url: instagramUrl.trim(),
+            gstin: gstin.trim() || null,
+            flat_shipping_paise: Math.max(
+              0,
+              Math.round(Number(flatShippingRupees || 0) * 100)
+            ),
+            free_shipping_threshold_paise: Math.max(
+              0,
+              Math.round(Number(freeThresholdRupees || 0) * 100)
+            ),
+            return_window_days: Number.parseInt(returnDays, 10) || 7,
+            announcement_text: announcement.trim(),
+            razorpay_enabled: razorpayEnabled,
+            hero_image_url: heroImageUrl.trim(),
+            hero_eyebrow: heroEyebrow.trim(),
+            hero_title: heroTitle.trim(),
+            hero_subtitle: heroSubtitle.trim(),
+            showcase_cards: showcaseCards,
+          }),
         }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+        fetch("/api/admin/homepage-curations", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            trendingProductIds: trendingIds,
+            favoriteProductIds: favoriteIds,
+          }),
+        }),
+      ]);
+
+      const data = await settingsRes.json();
+      const curData = await curationRes.json().catch(() => ({}));
+      if (!settingsRes.ok) {
         setError(data.error || "Unable to update settings.");
+      } else if (!curationRes.ok) {
+        setError(curData.error || "Store settings saved, but homepage product selection failed.");
       } else {
-        setStatus("Saved & published! Your storefront now uses the new Supabase images.");
+        setStatus("Saved & published! Homepage Silhouette Cards, Trending Styles, Customer Favorites & Settings are live.");
         setUploadedFlags({});
       }
     } finally {
@@ -222,11 +249,11 @@ export function AdminSettingsClient({
           </div>
         </section>
 
-        {/* 2. Four Showcase Collection Cards */}
+        {/* 2. Shop by Silhouette — Four Showcase Collection Cards */}
         <section className="border border-border bg-white p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <h2 className="font-display text-2xl font-medium text-ink">
-              4 Homepage Collection Cards
+              Shop by Silhouette (4 Homepage Cards)
             </h2>
             <span className="inline-flex items-center gap-1.5 bg-stone px-3 py-1 text-[11px] font-medium text-ink">
               <Lock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
@@ -315,10 +342,208 @@ export function AdminSettingsClient({
                   }
                   className="h-10 w-full border border-border bg-white px-3 text-xs"
                 />
+                <div className="space-y-1.5">
+                  <label className="block text-[11px] font-semibold text-ink">
+                    Shop Now Destination (Category or Product)
+                  </label>
+                  <select
+                    value={card.href}
+                    onChange={(e) =>
+                      setShowcaseCards((prev) =>
+                        prev.map((c, i) =>
+                          i === idx ? { ...c, href: e.target.value } : c
+                        )
+                      )
+                    }
+                    className="h-10 w-full border border-border bg-white px-2.5 text-xs"
+                  >
+                    <option value={card.href}>Current: {card.href}</option>
+                    <optgroup label="Categories">
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={`/categories/${cat.slug}`}>
+                          Category: {cat.name}
+                        </option>
+                      ))}
+                      <option value="/categories/kurtis-suits?sub=Unstitched%20Chudidhar%20Material">
+                        Unstitched Chudidhar Materials
+                      </option>
+                    </optgroup>
+                    {products.length > 0 && (
+                      <optgroup label="Specific Products">
+                        {products.map((prod) => (
+                          <option key={prod.id} value={`/products/${prod.slug}`}>
+                            Product: {prod.title}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                  <input
+                    placeholder="Or enter custom path (/products/... or /categories/...)"
+                    value={card.href}
+                    onChange={(e) =>
+                      setShowcaseCards((prev) =>
+                        prev.map((c, i) =>
+                          i === idx ? { ...c, href: e.target.value } : c
+                        )
+                      )
+                    }
+                    className="h-9 w-full border border-border bg-white px-2.5 font-mono text-[11px] text-muted"
+                  />
+                </div>
               </div>
             ))}
           </div>
         </section>
+
+        {/* 2B. Trending Styles & Customer Favorites Product Pickers */}
+        {products.length > 0 && (
+          <section className="border border-border bg-white p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+              <div>
+                <h2 className="font-display text-2xl font-medium text-ink">
+                  Trending Styles &amp; Customer Favorites
+                </h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  Choose which products appear in the Trending Styles and Customer Favorites grids on your Home Page.
+                </p>
+              </div>
+              <input
+                type="search"
+                value={curationSearch}
+                onChange={(e) => setCurationSearch(e.target.value)}
+                placeholder="Search products..."
+                className="h-10 w-full max-w-xs border border-border bg-canvas px-3 text-xs"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {/* Trending Styles Column */}
+              <div className="border border-border bg-canvas p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
+                    Trending Styles
+                  </h3>
+                  <span className="rounded-full bg-tint-rose px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                    {trendingIds.length} selected
+                  </span>
+                </div>
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {products
+                    .filter((p) =>
+                      p.title.toLowerCase().includes(curationSearch.toLowerCase())
+                    )
+                    .map((p) => {
+                      const checked = trendingIds.includes(p.id);
+                      return (
+                        <label
+                          key={`trend-${p.id}`}
+                          className={`flex cursor-pointer items-center gap-3 border p-2 transition ${
+                            checked
+                              ? "border-accent bg-tint-rose/60"
+                              : "border-border bg-white hover:border-accent/50"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setTrendingIds((prev) =>
+                                prev.includes(p.id)
+                                  ? prev.filter((id) => id !== p.id)
+                                  : [...prev, p.id]
+                              )
+                            }
+                            className="h-4 w-4 accent-accent"
+                          />
+                          <div className="relative h-11 w-9 shrink-0 overflow-hidden bg-stone">
+                            <Image
+                              src={p.image_url}
+                              alt={p.title}
+                              fill
+                              sizes="36px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-ink">
+                              {p.title}
+                            </p>
+                            <p className="text-[11px] text-muted tabular-nums">
+                              {formatINR(p.base_price_paise)}
+                              {!p.is_active ? " • Hidden" : ""}
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                </div>
+              </div>
+
+              {/* Customer Favorites Column */}
+              <div className="border border-border bg-canvas p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-teal">
+                    Customer Favorites
+                  </h3>
+                  <span className="rounded-full bg-tint-teal px-2.5 py-0.5 text-[11px] font-semibold text-teal">
+                    {favoriteIds.length} selected
+                  </span>
+                </div>
+                <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {products
+                    .filter((p) =>
+                      p.title.toLowerCase().includes(curationSearch.toLowerCase())
+                    )
+                    .map((p) => {
+                      const checked = favoriteIds.includes(p.id);
+                      return (
+                        <label
+                          key={`fav-${p.id}`}
+                          className={`flex cursor-pointer items-center gap-3 border p-2 transition ${
+                            checked
+                              ? "border-teal bg-tint-teal/70"
+                              : "border-border bg-white hover:border-teal/50"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setFavoriteIds((prev) =>
+                                prev.includes(p.id)
+                                  ? prev.filter((id) => id !== p.id)
+                                  : [...prev, p.id]
+                              )
+                            }
+                            className="h-4 w-4 accent-teal"
+                          />
+                          <div className="relative h-11 w-9 shrink-0 overflow-hidden bg-stone">
+                            <Image
+                              src={p.image_url}
+                              alt={p.title}
+                              fill
+                              sizes="36px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-ink">
+                              {p.title}
+                            </p>
+                            <p className="text-[11px] text-muted tabular-nums">
+                              {formatINR(p.base_price_paise)}
+                              {!p.is_active ? " • Hidden" : ""}
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    })}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* 3. Salem Boutique Contact, Instagram & Shipping */}
         <section className="border border-border bg-white p-6 space-y-4">

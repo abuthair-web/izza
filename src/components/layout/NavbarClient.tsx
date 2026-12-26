@@ -105,10 +105,11 @@ export function NavbarClient({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-border/80 bg-white/95 backdrop-blur-md shadow-[0_6px_24px_-18px_rgba(92,34,104,0.22)]">
       <div className="izza-gradient-bar h-[4px] w-full" aria-hidden="true" />
       {announcementText && (
-        <div className="izza-announcement-gradient px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.14em] uppercase text-white">
+        <div className="izza-announcement-gradient px-3 py-1.5 text-center text-[10px] leading-snug font-medium tracking-[0.1em] uppercase text-white sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
           {announcementText}
         </div>
       )}
@@ -332,11 +333,12 @@ export function NavbarClient({
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer (rendered outside sticky/blur header so fixed full height works on all mobile browsers) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 flex lg:hidden"
+          className="fixed inset-0 z-50 flex h-dvh lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation menu"
@@ -345,22 +347,25 @@ export function NavbarClient({
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 bg-ink/40"
+            className="fixed inset-0 bg-ink/45 backdrop-blur-[1px]"
           />
-          <div className="relative z-10 flex h-full w-[85%] max-w-xs flex-col bg-white shadow-2xl">
+          <div className="relative z-10 flex h-full w-[86%] max-w-xs flex-col bg-white shadow-2xl">
+            <div className="izza-gradient-bar h-[3px] w-full shrink-0" aria-hidden="true" />
             <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-              <Image
-                src="/images/izza-logo.png"
-                alt="IZZA — Love Yourself, Everyday."
-                width={104}
-                height={80}
-                className="h-10 w-auto object-contain"
-              />
+              <Link href="/" onClick={() => setMobileMenuOpen(false)}>
+                <Image
+                  src="/images/izza-logo.png"
+                  alt="IZZA — Love Yourself, Everyday."
+                  width={104}
+                  height={80}
+                  className="h-10 w-auto object-contain"
+                />
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-11 w-11 items-center justify-center text-ink"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-tint-rose hover:text-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -374,7 +379,8 @@ export function NavbarClient({
                 <li>
                   <Link
                     href="/shop"
-                    className="flex min-h-[44px] items-center text-sm font-medium uppercase tracking-[0.14em] text-ink"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-ink hover:bg-tint-rose hover:text-accent"
                   >
                     Shop All
                   </Link>
@@ -383,7 +389,8 @@ export function NavbarClient({
                   <li key={cat.id}>
                     <Link
                       href={`/categories/${cat.slug}`}
-                      className="flex min-h-[44px] items-center text-sm font-medium uppercase tracking-[0.14em] text-ink"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-ink hover:bg-tint-plum hover:text-plum"
                     >
                       {cat.name}
                     </Link>
@@ -391,8 +398,18 @@ export function NavbarClient({
                 ))}
                 <li className="pt-3 border-t border-border">
                   <Link
+                    href="/#visit-salem"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-medium text-teal hover:bg-tint-teal"
+                  >
+                    Visit Our Store (Salem)
+                  </Link>
+                </li>
+                <li>
+                  <Link
                     href="/size-guide"
-                    className="flex min-h-[44px] items-center text-sm text-muted"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
                   >
                     Size Guide
                   </Link>
@@ -400,7 +417,8 @@ export function NavbarClient({
                 <li>
                   <Link
                     href="/about"
-                    className="flex min-h-[44px] items-center text-sm text-muted"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
                   >
                     About IZZA
                   </Link>
@@ -408,25 +426,39 @@ export function NavbarClient({
                 <li>
                   <Link
                     href="/contact"
-                    className="flex min-h-[44px] items-center text-sm text-muted"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
                   >
-                    Contact & Support
+                    Contact &amp; Support
                   </Link>
                 </li>
               </ul>
             </nav>
 
-            {user?.isAdmin && (
-              <div className="border-t border-border bg-canvas px-5 py-4">
+            <div className="space-y-2 border-t border-border bg-canvas px-5 py-4 pb-safe">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openDrawer();
+                }}
+                className="izza-cta-gradient flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.14em] text-white"
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                <span>Shopping Bag ({cart.item_count})</span>
+              </button>
+
+              {user?.isAdmin && (
                 <Link
                   href="/admin"
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-ink text-xs font-medium uppercase tracking-[0.14em] text-ink"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-plum/30 bg-white text-xs font-semibold uppercase tracking-[0.14em] text-plum"
                 >
                   <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
                   <span>Admin Dashboard</span>
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -434,7 +466,7 @@ export function NavbarClient({
       {/* Mobile Full-Screen Search Modal */}
       {mobileSearchOpen && (
         <div
-          className="fixed inset-0 z-50 flex flex-col bg-surface lg:hidden"
+          className="fixed inset-0 z-50 flex h-dvh flex-col bg-surface lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Search products"
@@ -538,6 +570,6 @@ export function NavbarClient({
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

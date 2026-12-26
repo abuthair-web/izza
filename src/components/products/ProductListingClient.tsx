@@ -463,7 +463,7 @@ export function ProductListingClient({
       {/* Mobile Batch-Apply Filter Drawer */}
       {mobileFiltersOpen && (
         <div
-          className="fixed inset-0 z-50 flex lg:hidden"
+          className="fixed inset-0 z-50 flex h-dvh lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Filter collection"

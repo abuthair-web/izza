@@ -604,7 +604,7 @@ export function AdminProductsClient({
                     onChange={(e) => setIsFeatured(e.target.checked)}
                     className="h-4 w-4 accent-ink"
                   />
-                  <span>Featured on Home</span>
+                  <span>Show in Trending Styles (Home)</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -613,7 +613,7 @@ export function AdminProductsClient({
                     onChange={(e) => setIsBestseller(e.target.checked)}
                     className="h-4 w-4 accent-ink"
                   />
-                  <span>Client Favorite</span>
+                  <span>Show in Customer Favorites (Home)</span>
                 </label>
               </div>
             </div>
