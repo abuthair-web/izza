@@ -11,6 +11,7 @@ import { CopyOrderNumberButton } from "@/components/checkout/CopyOrderNumberButt
 import { PrintReceiptButton } from "@/components/checkout/PrintReceiptButton";
 import { getCurrentSession } from "@/lib/auth";
 import { formatINR } from "@/lib/pricing";
+import { generateTrackingId } from "@/lib/tracking";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { hasSupabaseAdminEnv } from "@/lib/supabase/env";
 
@@ -109,24 +110,37 @@ export default async function OrderConfirmationPage({
         <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
           {isPaid ? (
             <>
-              We&apos;ve logged your order and will send shipment tracking updates to{" "}
-              <span className="font-medium text-ink">{order.guest_email}</span>.
+              Product details &amp; your Tracking ID will be shared on your WhatsApp{" "}
+              <span className="font-semibold text-teal">+91 {order.guest_phone}</span>.
             </>
           ) : isPending ? (
-            "If funds were debited via UPI or card, Razorpay's webhook will automatically confirm your order within moments."
+            "Your payment is pending confirmation."
           ) : (
-            "Your payment did not complete. Your items remain available in the collection if you wish to reorder."
+            "Your payment did not complete."
           )}
         </p>
 
-        <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-border bg-bg-elevated px-5 py-2.5">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
-            Order ID
-          </span>
-          <span className="font-mono text-lg font-semibold text-ink select-all">
-            {order.order_number}
-          </span>
-          <CopyOrderNumberButton orderNumber={order.order_number} />
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="inline-flex flex-wrap items-center justify-center gap-3 rounded-full border border-border bg-bg-elevated px-5 py-2.5">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+              Order ID
+            </span>
+            <span className="font-mono text-base font-semibold text-ink select-all">
+              {order.order_number}
+            </span>
+            <CopyOrderNumberButton orderNumber={order.order_number} />
+          </div>
+
+          {isPaid && (
+            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 rounded-full border border-teal/35 bg-tint-teal px-5 py-2.5">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-teal">
+                Tracking ID
+              </span>
+              <span className="font-mono text-base font-semibold text-ink select-all">
+                {order.tracking_number || generateTrackingId(order.order_number)}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -226,7 +240,9 @@ export default async function OrderConfirmationPage({
                   {order.shipping_address.city}, {order.shipping_address.state}{" "}
                   {order.shipping_address.postal_code}
                 </p>
-                <p className="text-muted">Phone: {order.guest_phone}</p>
+                <p className="font-semibold text-teal">
+                  WhatsApp: +91 {order.guest_phone}
+                </p>
               </div>
 
               <div className="border-t border-border pt-3">
@@ -251,32 +267,51 @@ export default async function OrderConfirmationPage({
 
           <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm">
             <h2 className="font-display text-xl font-semibold text-plum">
-              What Happens Next
+              Order Updates &amp; Policy
             </h2>
             <ol className="mt-4 space-y-3 text-xs">
               <li className="flex items-start gap-2.5">
-                <PackageCheck className="mt-0.5 h-4 w-4 text-success" aria-hidden="true" />
+                <PackageCheck className="mt-0.5 h-4 w-4 text-teal" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-ink">1. Quality Check & Packing</p>
-                  <p className="text-muted">Prepared within 24–48 business hours.</p>
+                  <p className="font-semibold text-ink">1. WhatsApp Details &amp; Quality Check</p>
+                  <p className="text-muted">
+                    Product details &amp; updates sent to +91 {order.guest_phone}.
+                  </p>
                 </div>
               </li>
               <li className="flex items-start gap-2.5">
                 <Truck className="mt-0.5 h-4 w-4 text-accent" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-ink">2. Dispatch & Tracking</p>
+                  <p className="font-semibold text-ink">2. Dispatch &amp; Live Tracking</p>
                   <p className="text-muted">
-                    Courier tracking details shared once shipped.
+                    Use Tracking ID{" "}
+                    <span className="font-mono font-semibold text-ink">
+                      {order.tracking_number || generateTrackingId(order.order_number)}
+                    </span>{" "}
+                    to track anytime.
                   </p>
                 </div>
               </li>
             </ol>
+            <p className="mt-4 border-t border-border pt-3 text-xs font-semibold text-danger">
+              Store Policy: No return option available · No refund.
+            </p>
           </div>
         </div>
       </div>
 
       {/* Actions */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        {isPaid && (
+          <Link
+            href={`/track?id=${encodeURIComponent(
+              order.tracking_number || generateTrackingId(order.order_number)
+            )}`}
+            className="izza-btn-teal inline-flex min-h-[48px] items-center rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em]"
+          >
+            Track Order
+          </Link>
+        )}
         <Link
           href="/shop"
           className="izza-btn-primary inline-flex min-h-[48px] items-center rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em]"

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { generateTrackingId } from "@/lib/tracking";
 import {
   getRazorpayClient,
   getRazorpaySecretKey,
@@ -144,10 +145,22 @@ export async function POST(request: Request) {
     access_token: string;
   };
 
+  // Create Tracking ID automatically upon confirmed payment
+  const generatedTrackingId = generateTrackingId(finalized.order_number);
+  await admin
+    .from("orders")
+    .update({
+      tracking_number: generatedTrackingId,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", finalized.order_id)
+    .is("tracking_number", null);
+
   return NextResponse.json({
     success: true,
     orderId: finalized.order_id,
     orderNumber: finalized.order_number,
+    trackingNumber: generatedTrackingId,
     accessToken: finalized.access_token,
   });
 }

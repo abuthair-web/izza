@@ -85,22 +85,13 @@ export function ShippingInformationStep({
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-plum text-xs font-semibold text-white">
             1
           </span>
-          <div>
-            <h2
-              id="shipping-step-heading"
-              className="font-display text-2xl font-semibold text-ink leading-none"
-            >
-              Delivery Address
-            </h2>
-            <p className="mt-1 text-xs text-muted">
-              Where should we deliver your order?
-            </p>
-          </div>
+          <h2
+            id="shipping-step-heading"
+            className="font-display text-2xl font-semibold text-ink leading-none"
+          >
+            Delivery &amp; WhatsApp
+          </h2>
         </div>
-
-        <span className="text-xs font-medium text-plum">
-          Step 1 of 2
-        </span>
       </div>
 
       <div className="p-5 sm:p-7">
@@ -145,19 +136,13 @@ export function ShippingInformationStep({
         )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Country badge */}
-          <div className="sm:col-span-2 flex items-center justify-between border border-border bg-canvas px-4 py-2.5 text-xs">
-            <span className="text-muted">Country / Region</span>
-            <span className="font-semibold text-ink">India (INR ₹)</span>
-          </div>
-
           {/* Full Name */}
           <div>
             <label
               htmlFor="checkout-fullname"
               className="block text-xs font-semibold text-ink"
             >
-              Full name (First and Last name) <span className="text-danger">*</span>
+              Full Name <span className="text-danger">*</span>
             </label>
             <input
               id="checkout-fullname"
@@ -172,7 +157,7 @@ export function ShippingInformationStep({
               aria-describedby={
                 errors.full_name ? "checkout-fullname-error" : undefined
               }
-              className={`mt-1.5 h-12 w-full border bg-white px-3.5 text-base text-ink placeholder:text-muted/70 focus:outline-none ${
+              className={`mt-1.5 h-12 w-full rounded-2xl border bg-white px-3.5 text-base text-ink placeholder:text-muted/70 focus:outline-none ${
                 errors.full_name
                   ? "border-danger"
                   : "border-border focus:border-ink"
@@ -185,22 +170,22 @@ export function ShippingInformationStep({
             )}
           </div>
 
-          {/* Digits-only 10-digit Mobile Number */}
+          {/* WhatsApp Number */}
           <div>
             <label
               htmlFor="checkout-phone"
               className="block text-xs font-semibold text-ink"
             >
-              Mobile number (10 digits only) <span className="text-danger">*</span>
+              WhatsApp Number (10 digits) <span className="text-danger">*</span>
             </label>
             <div
-              className={`mt-1.5 flex h-12 items-center border bg-white ${
+              className={`mt-1.5 flex h-12 overflow-hidden rounded-2xl border bg-white ${
                 errors.phone
                   ? "border-danger"
                   : "border-border focus-within:border-ink"
               }`}
             >
-              <span className="flex h-full items-center border-r border-border bg-stone/70 px-3 text-sm font-semibold text-ink">
+              <span className="flex h-full items-center border-r border-border bg-tint-teal px-3 text-sm font-semibold text-teal">
                 +91
               </span>
               <input
@@ -238,8 +223,8 @@ export function ShippingInformationStep({
                 {errors.phone}
               </p>
             ) : (
-              <p id="checkout-phone-help" className="mt-1 text-[11px] text-muted">
-                Used for delivery courier coordination &amp; OTP updates.
+              <p id="checkout-phone-help" className="mt-1 text-[11px] font-medium text-teal">
+                Product details &amp; Tracking ID sent to this WhatsApp number.
               </p>
             )}
           </div>
@@ -488,11 +473,9 @@ export function ShippingInformationStep({
 
         </div>
 
-        <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-[11px] text-muted">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-          <span>
-            Safe &amp; private: your delivery details are encrypted and shared only with our courier partner.
-          </span>
+        <div className="mt-5 flex items-center gap-2 border-t border-border pt-4 text-xs font-medium text-ink">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+          <span>No Return &amp; No Refund Policy — All sales are final.</span>
         </div>
       </div>
     </section>

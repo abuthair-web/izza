@@ -15,7 +15,7 @@ export function validateShippingForm(
     errors.email = "Enter a valid email address.";
   }
   if (!/^[6-9]\d{9}$/.test(values.phone.trim())) {
-    errors.phone = "Enter a valid 10-digit Indian mobile number.";
+    errors.phone = "Enter a valid 10-digit WhatsApp number.";
   }
   if (values.full_name.trim().length < 2) {
     errors.full_name = "Enter recipient's full name.";

@@ -35,7 +35,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   gstin: null,
   flat_shipping_paise: 0,
   free_shipping_threshold_paise: 0,
-  return_window_days: 7,
+  return_window_days: 0,
   announcement_text: "",
   razorpay_enabled: true,
   hero_image_url: "/images/hero-editorial.svg",

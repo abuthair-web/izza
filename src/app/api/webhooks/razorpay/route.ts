@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { generateTrackingId } from "@/lib/tracking";
 import { getRazorpayWebhookSecret } from "@/lib/razorpay";
 import { verifyRazorpayWebhookSignature } from "@/lib/razorpay-crypto";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
@@ -93,14 +94,29 @@ export async function POST(request: Request) {
       );
     }
 
-    const { error: rpcErr } = await admin.rpc("finalize_paid_order", {
-      p_razorpay_order_id: paymentEntity.order_id,
-      p_razorpay_payment_id: paymentEntity.id,
-      p_razorpay_signature: null,
-      p_method: paymentEntity.method ?? null,
-      p_webhook_event_id: eventId,
-      p_raw_payload: event,
-    });
+    const { data: finalizedRows, error: rpcErr } = await admin.rpc(
+      "finalize_paid_order",
+      {
+        p_razorpay_order_id: paymentEntity.order_id,
+        p_razorpay_payment_id: paymentEntity.id,
+        p_razorpay_signature: null,
+        p_method: paymentEntity.method ?? null,
+        p_webhook_event_id: eventId,
+        p_raw_payload: event,
+      }
+    );
+
+    if (!rpcErr && Array.isArray(finalizedRows) && finalizedRows.length > 0) {
+      const row = finalizedRows[0] as { order_id: string; order_number: string };
+      await admin
+        .from("orders")
+        .update({
+          tracking_number: generateTrackingId(row.order_number),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", row.order_id)
+        .is("tracking_number", null);
+    }
 
     if (rpcErr?.message?.includes("INSUFFICIENT_STOCK")) {
       await admin

@@ -117,7 +117,7 @@ export function AdminSettingsClient({
               0,
               Math.round(Number(freeThresholdRupees || 0) * 100)
             ),
-            return_window_days: Number.parseInt(returnDays, 10) || 7,
+            return_window_days: Number.parseInt(returnDays, 10) || 0,
             announcement_text: announcement.trim(),
             razorpay_enabled: razorpayEnabled,
             hero_image_url: heroImageUrl.trim(),
@@ -643,7 +643,7 @@ export function AdminSettingsClient({
             </div>
             <div>
               <label className="block text-xs font-semibold text-ink">
-                Return / Exchange Window (Days)
+                Return Window (Days — 0 for No Returns / No Refunds)
               </label>
               <input
                 type="number"

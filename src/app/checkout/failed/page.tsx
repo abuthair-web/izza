@@ -62,12 +62,10 @@ export default async function CheckoutFailedPage({
             />
             <div>
               <p className="font-semibold text-ink">
-                Your bag & delivery address are safe
+                Your bag &amp; delivery details are saved
               </p>
               <p className="mt-1">
-                No order was confirmed. If any amount was debited from your UPI
-                or card, Razorpay automatically refunds it to your original
-                payment method within 5–7 working days.
+                No order was confirmed or charged by IZZA. You can retry Razorpay payment anytime below. (Store Policy: Once an order is confirmed, no return or refund is available.)
               </p>
             </div>
           </div>

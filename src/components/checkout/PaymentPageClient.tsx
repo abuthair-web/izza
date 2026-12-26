@@ -8,11 +8,9 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  Lock,
   MapPin,
   Phone,
   RotateCcw,
-  ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -225,7 +223,7 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
             setIsPaying(false);
             setFailedOrderNumber(orderData.orderNumber);
             setPaymentError(
-              "Network error while confirming payment. If amount was debited, it will auto-refund in 5–7 days or you can retry below."
+              "Network error while confirming payment. Please retry payment below."
             );
           }
         },
@@ -329,19 +327,10 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
 
         <CheckoutProgress currentStep={2} />
 
-        <div className="mb-7 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
-          <div>
-            <h1 className="font-display text-3xl font-semibold text-plum sm:text-4xl">
-              Review & Payment
-            </h1>
-            <p className="mt-1 text-sm text-ink-muted">
-              Step 2 of 3 — Confirm delivery address and complete Razorpay payment.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-teal px-3 py-1 text-xs font-semibold text-teal">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            256-Bit Encrypted Razorpay
-          </span>
+        <div className="mb-6 border-b border-border pb-4">
+          <h1 className="font-display text-3xl font-semibold text-plum sm:text-4xl">
+            Review &amp; Payment
+          </h1>
         </div>
 
         {paymentError && (
@@ -418,9 +407,9 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
                   {shipping.city}, {shipping.state} — {shipping.postal_code}
                 </p>
                 <p className="flex flex-wrap items-center gap-4 pt-1 text-xs font-medium text-ink">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Phone className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                    +91 {shipping.phone}
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-teal">
+                    <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                    WhatsApp: +91 {shipping.phone}
                   </span>
                   <span>{shipping.email}</span>
                 </p>
@@ -433,6 +422,16 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
               selectedMethod={selectedPaymentMethod}
               onSelectMethod={setSelectedPaymentMethod}
             />
+
+            {/* Store Policy & WhatsApp Confirmation Notice */}
+            <div className="rounded-2xl border border-danger/25 bg-tint-rose/50 px-4 py-3.5 text-xs text-ink space-y-1">
+              <p className="font-semibold text-danger">
+                No Return &amp; No Refund Policy — All sales are final.
+              </p>
+              <p className="text-muted">
+                All product details and your Tracking ID will be sent to your WhatsApp (+91 {shipping.phone}).
+              </p>
+            </div>
 
             {/* Desktop Payment CTA */}
             <div className="hidden lg:block">
@@ -449,10 +448,6 @@ export function PaymentPageClient({ settings }: PaymentPageClientProps) {
                 </span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
-                <ShieldCheck className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                Order ID is generated automatically upon successful payment confirmation.
-              </p>
             </div>
           </div>
 

@@ -191,6 +191,17 @@ export function NavbarClient({
             );
           })}
           <Link
+            href="/track"
+            aria-current={pathname === "/track" ? "page" : undefined}
+            className={`rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors ${
+              pathname === "/track"
+                ? "bg-tint-teal text-teal font-semibold"
+                : "text-muted hover:bg-tint-teal/80 hover:text-teal"
+            }`}
+          >
+            Track Order
+          </Link>
+          <Link
             href="/size-guide"
             aria-current={pathname === "/size-guide" ? "page" : undefined}
             className={`rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors ${
@@ -410,6 +421,15 @@ export function NavbarClient({
                   Information
                 </p>
                 <ul className="mt-2 space-y-1">
+                  <li>
+                    <Link
+                      href="/track"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-h-[44px] items-center rounded-full px-3 text-sm font-medium text-teal hover:bg-tint-teal"
+                    >
+                      Track Order
+                    </Link>
+                  </li>
                   <li>
                     <Link
                       href="/size-guide"

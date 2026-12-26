@@ -42,9 +42,7 @@ export default async function HomePage() {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "IN",
       returnPolicyCategory:
-        "https://schema.org/MerchantReturnFiniteReturnWindow",
-      merchantReturnDays: settings.return_window_days,
-      returnMethod: "https://schema.org/ReturnByMail",
+        "https://schema.org/MerchantReturnNotPermitted",
     },
   };
 
@@ -267,18 +265,21 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-3 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-accent/15 bg-surface/90 p-4 shadow-2xs">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-              Pan-India Dispatch
+              No Return &middot; No Refund
             </p>
             <p className="mt-1 text-xs text-muted">
-              Quality checked at our Salem studio prior to dispatch.
+              No return option available. Quality checked at Salem before dispatch.
             </p>
           </div>
           <div className="rounded-2xl border border-plum/15 bg-surface/90 p-4 shadow-2xs">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-plum">
-              {settings.return_window_days}-Day Size Exchanges
+              WhatsApp &amp; Tracking ID
             </p>
             <p className="mt-1 text-xs text-muted">
-              Simple size exchange &amp; return support on unworn styles.
+              Product details &amp; Tracking ID sent to your WhatsApp.{" "}
+              <Link href="/track" className="font-semibold text-plum underline underline-offset-2">
+                Track Order
+              </Link>
             </p>
           </div>
           <div className="rounded-2xl border border-teal/15 bg-surface/90 p-4 shadow-2xs">
@@ -286,7 +287,7 @@ export default async function HomePage() {
               GST-Inclusive Pricing
             </p>
             <p className="mt-1 text-xs text-muted">
-              Displayed prices include applicable GST with online UPI &amp; card payment.
+              All prices include GST with secure Razorpay UPI &amp; card payment.
             </p>
           </div>
         </div>

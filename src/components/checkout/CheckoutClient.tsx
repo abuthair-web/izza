@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Lock, ShoppingBag, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShoppingBag, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { BackButton } from "@/components/layout/BackButton";
 import { CheckoutProgress } from "@/components/checkout/CheckoutProgress";
@@ -194,19 +194,10 @@ export function CheckoutClient({
 
       <CheckoutProgress currentStep={1} />
 
-      <div className="mb-7 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold text-plum sm:text-4xl">
-            Delivery Details
-          </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Step 1 of 3 — Enter where we should deliver your IZZA order.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-tint-teal px-3 py-1 text-xs font-semibold text-teal">
-          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          Guest Checkout Available
-        </span>
+      <div className="mb-6 border-b border-border pb-4">
+        <h1 className="font-display text-3xl font-semibold text-plum sm:text-4xl">
+          Delivery &amp; WhatsApp Details
+        </h1>
       </div>
 
       {formError && (
@@ -241,9 +232,9 @@ export function CheckoutClient({
               </span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-ink-muted">
               <ShieldCheck className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-              Next step: Review delivery & pay securely with Razorpay (UPI, Cards, Netbanking)
+              No Return / No Refund Policy &middot; Product details &amp; Tracking ID sent to your WhatsApp
             </p>
           </div>
         </div>

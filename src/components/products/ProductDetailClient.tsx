@@ -720,7 +720,7 @@ export function ProductDetailClient({
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-teal/20 bg-tint-teal/75 p-3.5 text-xs text-muted">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
               <p>
-                <strong className="text-ink">Quality Checked:</strong> Inspected for fabric finish and tailoring at our Salem boutique prior to dispatch.
+                <strong className="text-ink">WhatsApp &amp; Quality Checked:</strong> Product details &amp; your Tracking ID are shared via WhatsApp after quality check at our Salem boutique.
               </p>
             </div>
 
@@ -728,20 +728,20 @@ export function ProductDetailClient({
             <div className="mt-6 grid grid-cols-1 gap-2.5 border-y border-border py-4 text-xs text-muted">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                <span>Secure online checkout via Razorpay (UPI, Cards, Netbanking)</span>
+                <span>Secure online payment via Razorpay (UPI, Cards, Netbanking)</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <RotateCcw className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span>
-                  {settings.return_window_days}-day easy size exchange & returns
+                <RotateCcw className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
+                <span className="font-medium text-ink">
+                  No return option available &middot; No refund (All sales final)
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Truck className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
                 <span>
                   {settings.flat_shipping_paise === 0
-                    ? "Complimentary Pan-India delivery"
-                    : `Standard delivery ${formatINR(settings.flat_shipping_paise)}`}
+                    ? "Complimentary Pan-India delivery with live order tracking"
+                    : `Standard delivery ${formatINR(settings.flat_shipping_paise)} with live order tracking`}
                 </span>
               </div>
             </div>
@@ -752,7 +752,7 @@ export function ProductDetailClient({
                 {[
                   { id: "details" as const, label: "Product Details" },
                   { id: "fabric" as const, label: "Fabric & Fit" },
-                  { id: "shipping" as const, label: "Delivery & Returns" },
+                  { id: "shipping" as const, label: "Delivery & Policy" },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -789,18 +789,21 @@ export function ProductDetailClient({
                   </div>
                 )}
                 {activeTab === "shipping" && (
-                  <p>
-                    Dispatched within 24–48 business hours. Easy{" "}
-                    {settings.return_window_days}-day size exchange or return on unworn
-                    garments with tags intact.{" "}
-                    <Link
-                      href="/shipping-returns"
-                      className="text-ink underline underline-offset-4"
-                    >
-                      Read full policy
-                    </Link>
-                    .
-                  </p>
+                  <div className="space-y-2">
+                    <p>
+                      Dispatched within 24–48 business hours. Product details and Tracking ID are sent to your WhatsApp number.
+                    </p>
+                    <p className="font-semibold text-danger">
+                      No return option available &middot; No refund. Please check the Size Guide carefully before ordering.{" "}
+                      <Link
+                        href="/shipping-returns"
+                        className="text-ink underline underline-offset-4"
+                      >
+                        Read store policy
+                      </Link>
+                      .
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
@@ -822,8 +825,8 @@ export function ProductDetailClient({
                 },
                 {
                   id: "shipping",
-                  title: "Delivery & Returns",
-                  body: `Dispatched within 24–48 hours with ${settings.return_window_days}-day easy exchange and returns.`,
+                  title: "Delivery & Policy",
+                  body: "Dispatched within 24–48 hours. Tracking ID & product details sent on WhatsApp. No return option available · No refund.",
                 },
               ].map((sec) => {
                 const isOpen = openAccordion === sec.id;

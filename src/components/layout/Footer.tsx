@@ -101,6 +101,11 @@ export async function Footer() {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
+                <Link href="/track" className="font-medium text-ink transition-colors hover:text-teal">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
                 <Link href="/size-guide" className="text-muted transition-colors hover:text-teal">
                   Size Guide
                 </Link>
@@ -110,7 +115,7 @@ export async function Footer() {
                   href="/shipping-returns"
                   className="text-muted transition-colors hover:text-teal"
                 >
-                  Shipping &amp; Returns
+                  Shipping &amp; No-Return Policy
                 </Link>
               </li>
               <li>
