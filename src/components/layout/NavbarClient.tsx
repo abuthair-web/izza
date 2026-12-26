@@ -104,12 +104,17 @@ export function NavbarClient({
     router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/shop");
   };
 
+  const showAnnouncement =
+    Boolean(announcementText) &&
+    !announcementText.includes("Salem Flagship") &&
+    !announcementText.includes("GST-Inclusive Pricing & Razorpay Checkout");
+
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-white/95 backdrop-blur-md shadow-[0_6px_24px_-18px_rgba(92,34,104,0.22)]">
-      <div className="izza-gradient-bar h-[4px] w-full" aria-hidden="true" />
-      {announcementText && (
-        <div className="izza-announcement-gradient px-3 py-1.5 text-center text-[10px] leading-snug font-medium tracking-[0.1em] uppercase text-white sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm">
+      <div className="izza-brand-line h-[2px] w-full" aria-hidden="true" />
+      {showAnnouncement && (
+        <div className="bg-ink px-3 py-1.5 text-center text-[11px] font-medium tracking-[0.06em] text-canvas sm:px-4">
           {announcementText}
         </div>
       )}
@@ -122,7 +127,7 @@ export function NavbarClient({
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:bg-tint-rose hover:text-accent"
+            className="-ml-2 flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -132,7 +137,7 @@ export function NavbarClient({
         <Link
           href="/"
           aria-label={`${storeName} — Home`}
-          className="flex items-center py-1 transition hover:opacity-90"
+          className="flex items-center py-1 transition-opacity hover:opacity-85"
         >
           <Image
             src="/images/izza-logo.png"
@@ -147,41 +152,31 @@ export function NavbarClient({
         {/* Desktop navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex lg:items-center lg:gap-2"
+          className="hidden lg:flex lg:items-center lg:gap-8"
         >
           <Link
             href="/shop"
             aria-current={pathname === "/shop" ? "page" : undefined}
-            className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.13em] transition ${
+            className={`border-b py-1 text-[13px] font-medium tracking-[0.03em] transition-colors ${
               pathname === "/shop"
-                ? "bg-tint-rose text-accent shadow-xs ring-1 ring-accent/20"
-                : "text-ink/80 hover:bg-tint-rose/70 hover:text-accent"
+                ? "border-ink text-ink"
+                : "border-transparent text-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             Shop All
           </Link>
-          {topCategories.map((cat, idx) => {
+          {topCategories.map((cat) => {
             const href = `/categories/${cat.slug}`;
             const active = pathname === href;
-            const hoverPalette = [
-              "hover:bg-tint-plum/80 hover:text-plum",
-              "hover:bg-tint-teal/90 hover:text-teal",
-              "hover:bg-tint-coral/90 hover:text-coral",
-              "hover:bg-tint-gold/90 hover:text-gold",
-            ][idx % 4];
-            const activePalette = [
-              "bg-tint-plum text-plum ring-1 ring-plum/20",
-              "bg-tint-teal text-teal ring-1 ring-teal/20",
-              "bg-tint-coral text-coral ring-1 ring-coral/20",
-              "bg-tint-gold text-gold ring-1 ring-gold/20",
-            ][idx % 4];
             return (
               <Link
                 key={cat.id}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.13em] transition ${
-                  active ? activePalette : `text-ink/80 ${hoverPalette}`
+                className={`border-b py-1 text-[13px] font-medium tracking-[0.03em] transition-colors ${
+                  active
+                    ? "border-ink text-ink"
+                    : "border-transparent text-muted hover:border-ink/40 hover:text-ink"
                 }`}
               >
                 {cat.name}
@@ -191,10 +186,10 @@ export function NavbarClient({
           <Link
             href="/size-guide"
             aria-current={pathname === "/size-guide" ? "page" : undefined}
-            className={`rounded-full px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.13em] transition ${
+            className={`border-b py-1 text-[13px] font-medium tracking-[0.03em] transition-colors ${
               pathname === "/size-guide"
-                ? "bg-tint-gold text-gold ring-1 ring-gold/20"
-                : "text-ink/80 hover:bg-tint-gold/80 hover:text-gold"
+                ? "border-ink text-ink"
+                : "border-transparent text-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             Size Guide
@@ -202,7 +197,7 @@ export function NavbarClient({
         </nav>
 
         {/* Right utility actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           {/* Desktop search */}
           <div ref={searchContainerRef} className="relative hidden lg:block">
             <form
@@ -210,7 +205,7 @@ export function NavbarClient({
               method="get"
               action="/search"
               onSubmit={handleSearchSubmit}
-              className="flex items-center rounded-full border border-border bg-stone/70 pl-3.5 pr-1 transition focus-within:border-accent/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-accent/15"
+              className="flex items-center border-b border-border transition-colors focus-within:border-ink"
             >
               <label htmlFor="desktop-search-input" className="sr-only">
                 Search IZZA womenswear
@@ -227,13 +222,13 @@ export function NavbarClient({
                   if (val.trim().length < 2) setSuggestions([]);
                   setDesktopSearchOpen(true);
                 }}
-                placeholder="Search kurtis, tops, pants..."
-                className="h-9 w-40 bg-transparent pr-1 text-xs text-ink placeholder:text-muted focus:w-52 focus:outline-none transition-all"
+                placeholder="Search kurtis, tops…"
+                className="h-9 w-40 bg-transparent pr-1 text-xs text-ink placeholder:text-muted focus:w-52 focus:outline-none transition-[width]"
               />
               <button
                 type="submit"
                 aria-label="Search products"
-                className="flex h-8 w-8 items-center justify-center rounded-full text-ink transition hover:bg-tint-rose hover:text-accent"
+                className="flex h-8 w-8 items-center justify-center text-ink transition-colors hover:text-accent"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -305,9 +300,9 @@ export function NavbarClient({
           {user?.isAdmin && (
             <Link
               href="/admin"
-              className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-plum/25 bg-tint-plum px-3.5 text-xs font-semibold text-plum transition hover:bg-plum hover:text-white"
+              className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 border border-border px-3 text-xs font-medium text-ink transition-colors hover:border-ink"
             >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShieldCheck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>Admin</span>
             </Link>
           )}
@@ -319,12 +314,12 @@ export function NavbarClient({
             aria-label={`Shopping bag with ${cart.item_count} ${
               cart.item_count === 1 ? "item" : "items"
             }`}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full text-ink transition hover:bg-tint-rose hover:text-accent"
+            className="relative flex h-11 w-11 items-center justify-center text-ink transition-colors hover:text-accent"
           >
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             <span
               aria-live="polite"
-              className={`absolute right-1 top-1 flex min-w-[19px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-[19px] text-white shadow-sm tabular-nums transition-opacity ${
+              className={`absolute right-1 top-1 flex min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-[18px] text-white tabular-nums transition-opacity ${
                 cart.item_count > 0 ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -349,8 +344,8 @@ export function NavbarClient({
             onClick={() => setMobileMenuOpen(false)}
             className="fixed inset-0 bg-ink/45 backdrop-blur-[1px]"
           />
-          <div className="relative z-10 flex h-full w-[86%] max-w-xs flex-col bg-white shadow-2xl">
-            <div className="izza-gradient-bar h-[3px] w-full shrink-0" aria-hidden="true" />
+          <div className="relative z-10 flex h-full w-[86%] max-w-xs flex-col bg-surface shadow-2xl">
+            <div className="izza-brand-line h-[2px] w-full shrink-0" aria-hidden="true" />
             <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
               <Link href="/" onClick={() => setMobileMenuOpen(false)}>
                 <Image
@@ -365,7 +360,7 @@ export function NavbarClient({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-tint-rose hover:text-accent"
+                className="flex h-11 w-11 items-center justify-center text-ink hover:text-accent"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -380,9 +375,9 @@ export function NavbarClient({
                   <Link
                     href="/shop"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-ink hover:bg-tint-rose hover:text-accent"
+                    className="flex min-h-[44px] items-center text-sm font-semibold text-ink hover:text-accent"
                   >
-                    Shop All
+                    Shop All Women&apos;s Clothing
                   </Link>
                 </li>
                 {categories.map((cat) => (
@@ -390,7 +385,7 @@ export function NavbarClient({
                     <Link
                       href={`/categories/${cat.slug}`}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-ink hover:bg-tint-plum hover:text-plum"
+                      className="flex min-h-[44px] items-center text-sm font-medium text-ink hover:text-accent"
                     >
                       {cat.name}
                     </Link>
@@ -400,16 +395,16 @@ export function NavbarClient({
                   <Link
                     href="/#visit-salem"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm font-medium text-teal hover:bg-tint-teal"
+                    className="flex min-h-[44px] items-center text-sm font-medium text-teal hover:text-ink"
                   >
-                    Visit Our Store (Salem)
+                    Visit Our Store
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/size-guide"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
+                    className="flex min-h-[44px] items-center text-sm text-muted hover:text-ink"
                   >
                     Size Guide
                   </Link>
@@ -418,7 +413,7 @@ export function NavbarClient({
                   <Link
                     href="/about"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
+                    className="flex min-h-[44px] items-center text-sm text-muted hover:text-ink"
                   >
                     About IZZA
                   </Link>
@@ -427,7 +422,7 @@ export function NavbarClient({
                   <Link
                     href="/contact"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex min-h-[44px] items-center rounded-xl px-2.5 text-sm text-muted hover:bg-canvas hover:text-ink"
+                    className="flex min-h-[44px] items-center text-sm text-muted hover:text-ink"
                   >
                     Contact &amp; Support
                   </Link>
@@ -442,7 +437,7 @@ export function NavbarClient({
                   setMobileMenuOpen(false);
                   openDrawer();
                 }}
-                className="izza-cta-gradient flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full text-xs font-semibold uppercase tracking-[0.14em] text-white"
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 bg-ink text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-accent"
               >
                 <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                 <span>Shopping Bag ({cart.item_count})</span>
@@ -452,7 +447,7 @@ export function NavbarClient({
                 <Link
                   href="/admin"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-plum/30 bg-white text-xs font-semibold uppercase tracking-[0.14em] text-plum"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-border bg-white text-xs font-semibold uppercase tracking-[0.14em] text-ink"
                 >
                   <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
                   <span>Admin Dashboard</span>

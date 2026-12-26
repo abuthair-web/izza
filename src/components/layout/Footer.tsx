@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Phone, ShieldCheck } from "lucide-react";
+import { MapPin, Phone } from "lucide-react";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import { getActiveCategories, getStoreSettings } from "@/lib/catalog";
 
@@ -13,48 +13,44 @@ export async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="izza-boutique-gradient relative overflow-hidden text-white">
-      <div className="izza-gradient-bar h-[4px] w-full" aria-hidden="true" />
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-          {/* Brand & Flagship Address */}
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center rounded-2xl bg-white px-4 py-2.5 shadow-lg transition hover:scale-[1.02]"
-            >
+    <footer className="border-t border-border bg-stone text-ink">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand & Boutique Info */}
+          <div className="lg:col-span-4">
+            <Link href="/" className="inline-block">
               <Image
                 src="/images/izza-logo.png"
                 alt="IZZA — Love Yourself, Everyday."
-                width={140}
-                height={108}
+                width={136}
+                height={104}
                 className="h-12 w-auto object-contain"
               />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/75">
-              Kurtis &amp; Suits, Western &amp; Casual Wear, and Bottom Wear curated for comfort and everyday confidence.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+              Women&apos;s kurtis, suit sets, western wear, dresses, and everyday bottoms from our boutique in Salem.
             </p>
-            <div className="mt-5 space-y-3 text-xs text-white/80">
+            <div className="mt-5 space-y-2.5 text-xs text-muted">
               <p className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
-                <span>{settings.store_address}</span>
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span className="text-ink/85">{settings.store_address}</span>
               </p>
               <p className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-teal-300" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
                 <a
                   href={`tel:${settings.support_phone.replace(/\s+/g, "")}`}
-                  className="font-semibold text-white underline decoration-teal-300/60 underline-offset-4 hover:text-teal-200"
+                  className="font-medium text-ink underline decoration-border underline-offset-4 hover:text-accent"
                 >
                   {settings.support_phone}
                 </a>
               </p>
               <p className="flex items-center gap-2.5">
-                <InstagramIcon className="h-4 w-4 shrink-0 text-amber-300" />
+                <InstagramIcon className="h-4 w-4 shrink-0 text-accent" />
                 <a
                   href={settings.instagram_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-white underline decoration-amber-300/60 underline-offset-4 hover:text-amber-200"
+                  className="font-medium text-ink underline decoration-border underline-offset-4 hover:text-accent"
                 >
                   @izzasalemwomenswear
                 </a>
@@ -62,22 +58,22 @@ export async function Footer() {
             </div>
           </div>
 
-          {/* Dynamic categories column */}
-          <nav aria-label="Footer shop categories">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-200">
-              Shop Collections
+          {/* Shop Collections */}
+          <nav aria-label="Footer shop categories" className="lg:col-span-3">
+            <h3 className="font-display text-xl font-semibold text-ink">
+              Collections
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link href="/shop" className="text-white/75 transition hover:text-white">
-                  All Womenswear
+                <Link href="/shop" className="text-muted transition-colors hover:text-accent">
+                  Shop Women&apos;s Clothing
                 </Link>
               </li>
               {categories.map((cat) => (
                 <li key={cat.id}>
                   <Link
                     href={`/categories/${cat.slug}`}
-                    className="text-white/75 transition hover:text-white"
+                    className="text-muted transition-colors hover:text-accent"
                   >
                     {cat.name}
                   </Link>
@@ -86,7 +82,7 @@ export async function Footer() {
               <li>
                 <Link
                   href="/categories/kurtis-suits?sub=Unstitched%20Chudidhar%20Material"
-                  className="text-white/75 transition hover:text-white"
+                  className="text-muted transition-colors hover:text-accent"
                 >
                   Chudidhar Materials
                 </Link>
@@ -94,114 +90,89 @@ export async function Footer() {
             </ul>
           </nav>
 
-          {/* Customer service & policies */}
-          <nav aria-label="Footer customer care">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-200">
-              Client Care &amp; Policies
+          {/* Client Care & Policies */}
+          <nav aria-label="Footer customer care" className="lg:col-span-2">
+            <h3 className="font-display text-xl font-semibold text-ink">
+              Customer Care
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link href="/size-guide" className="text-white/75 transition hover:text-white">
+                <Link href="/size-guide" className="text-muted transition-colors hover:text-accent">
                   Size Guide
                 </Link>
               </li>
               <li>
                 <Link
                   href="/shipping-returns"
-                  className="text-white/75 transition hover:text-white"
+                  className="text-muted transition-colors hover:text-accent"
                 >
                   Shipping &amp; Returns
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-white/75 transition hover:text-white">
+                <Link href="/contact" className="text-muted transition-colors hover:text-accent">
                   Visit &amp; Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="text-white/75 transition hover:text-white">
+                <Link href="/about" className="text-muted transition-colors hover:text-accent">
                   About IZZA
                 </Link>
               </li>
               <li>
                 <Link
                   href="/privacy-policy"
-                  className="text-white/75 transition hover:text-white"
+                  className="text-muted transition-colors hover:text-accent"
                 >
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-white/75 transition hover:text-white">
+                <Link href="/terms" className="text-muted transition-colors hover:text-accent">
                   Terms &amp; Conditions
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="text-white/75 transition hover:text-amber-200">
+                <Link href="/login" className="text-muted transition-colors hover:text-ink">
                   Admin Login
                 </Link>
               </li>
             </ul>
           </nav>
 
-          {/* Editorial dispatch & trust */}
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">
-              New Arrivals &amp; Previews
+          {/* Store Visit & Shopping Info */}
+          <div className="lg:col-span-3">
+            <h3 className="font-display text-xl font-semibold text-ink">
+              Salem Store
             </h3>
-            <p className="mt-4 text-sm text-white/75">
-              Be the first to preview fresh kurtis, co-ord drops, and Salem studio exclusives.
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              Open daily at Junction Main Road near Sona College for in-person fittings, custom unstitched suits, and wardrobe styling.
             </p>
-            <form
-              action="/contact"
-              method="get"
-              className="mt-4 flex flex-col gap-2.5 sm:flex-row lg:flex-col"
-            >
-              <label htmlFor="footer-newsletter-email" className="sr-only">
-                Email address for updates
-              </label>
-              <input
-                id="footer-newsletter-email"
-                type="email"
-                name="newsletter"
-                placeholder="you@example.com"
-                className="h-11 w-full rounded-lg border border-white/20 bg-white/10 px-3.5 text-sm text-white placeholder:text-white/50 focus:border-rose-300 focus:bg-white/15 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="izza-cta-gradient min-h-[44px] rounded-lg px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href="/#visit-salem"
+                className="inline-flex min-h-[40px] items-center border border-ink px-4 text-xs font-medium text-ink transition-colors hover:bg-ink hover:text-white"
               >
-                Join List
-              </button>
-            </form>
-            <p className="mt-3 text-[11px] text-white/70">
-              Or follow us on{" "}
-              <a
-                href={settings.instagram_url}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-amber-200 underline underline-offset-4 hover:text-white"
+                View Store Map
+              </Link>
+              <Link
+                href="/shop"
+                className="inline-flex min-h-[40px] items-center bg-ink px-4 text-xs font-medium text-white transition-colors hover:bg-accent"
               >
-                Instagram
-              </a>{" "}
-              for daily looks.
+                Browse Store
+              </Link>
+            </div>
+            <p className="mt-5 text-xs leading-relaxed text-muted">
+              Pan-India shipping. {settings.return_window_days}-day size exchange policy.
             </p>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 text-xs text-white/70 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center">
           <p>
-            &copy; {year} {settings.store_name} — Salem, Tamil Nadu. Prices are inclusive of GST.
+            &copy; {year} {settings.store_name}, Salem. Prices are inclusive of GST.
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.1em] text-white">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 font-semibold text-teal-200">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Razorpay Secured
-            </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-white/85">UPI</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-white/85">Cards</span>
-            <span className="rounded-full bg-white/10 px-2.5 py-1 text-white/85">Netbanking</span>
-          </div>
+          <p>Online payments processed securely via Razorpay.</p>
         </div>
       </div>
     </footer>

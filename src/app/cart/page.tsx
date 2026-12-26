@@ -53,18 +53,18 @@ export default function CartPage() {
   if (cart.items.length === 0) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-tint-rose via-tint-plum to-tint-teal text-accent shadow-xs">
+        <div className="flex h-16 w-16 items-center justify-center border border-border bg-stone text-ink">
           <ShoppingBag className="h-7 w-7" aria-hidden="true" />
         </div>
         <h1 className="mt-5 font-display text-4xl font-semibold text-ink">
           Your shopping bag is empty
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Discover effortless dresses, co-ord sets, and handloom kurtas in the debut collection.
+          Explore kurtis, suit sets, western wear, dresses, and everyday bottoms.
         </p>
         <Link
           href="/shop"
-          className="izza-cta-gradient mt-7 inline-flex min-h-[48px] items-center gap-2 rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white"
+          className="mt-7 inline-flex min-h-[48px] items-center gap-2 bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
         >
           <span>Continue Shopping</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -80,16 +80,13 @@ export default function CartPage() {
       </div>
       <div className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-border pb-5">
         <div>
-          <p className="inline-flex items-center rounded-full bg-tint-rose px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-            Shopping Bag
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-semibold text-ink">
-            Your Selection ({cart.item_count})
+          <h1 className="font-display text-4xl font-semibold text-ink">
+            Shopping Bag ({cart.item_count})
           </h1>
         </div>
         <Link
           href="/shop"
-          className="rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink transition hover:border-accent hover:text-accent"
+          className="text-xs font-semibold uppercase tracking-[0.14em] text-ink underline decoration-border underline-offset-4 transition-colors hover:text-accent"
         >
           Continue Shopping
         </Link>
@@ -103,7 +100,7 @@ export default function CartPage() {
               <li key={item.id} className="flex gap-4 py-6 sm:gap-6">
                 <Link
                   href={`/products/${item.product_slug}`}
-                  className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-stone sm:w-28"
+                  className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden bg-stone sm:w-28"
                 >
                   <Image
                     src={item.image_url}
@@ -147,7 +144,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center rounded-full border border-border bg-canvas">
+                    <div className="inline-flex items-center border border-border bg-surface">
                       <button
                         type="button"
                         disabled={isMutating}
@@ -157,7 +154,7 @@ export default function CartPage() {
                             : updateItemQuantity(item.id, item.quantity - 1)
                         }
                         aria-label={`Decrease quantity of ${item.product_title}`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-white disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center text-ink hover:bg-stone disabled:opacity-40"
                       >
                         <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -169,7 +166,7 @@ export default function CartPage() {
                         disabled={isMutating || item.quantity >= item.stock_count}
                         onClick={() => updateItemQuantity(item.id, item.quantity + 1)}
                         aria-label={`Increase quantity of ${item.product_title}`}
-                        className="flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-white disabled:opacity-40"
+                        className="flex h-10 w-10 items-center justify-center text-ink hover:bg-stone disabled:opacity-40"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -194,7 +191,7 @@ export default function CartPage() {
 
         {/* Sticky Order Summary */}
         <div className="lg:col-span-5 xl:col-span-4">
-          <div className="rounded-2xl border border-border/80 bg-white p-6 shadow-[0_18px_45px_-28px_rgba(92,34,104,0.22)] lg:sticky lg:top-28">
+          <div className="border border-border bg-surface p-6 lg:sticky lg:top-24">
             <h2 className="font-display text-2xl font-semibold text-ink">
               Order Summary
             </h2>
@@ -280,12 +277,12 @@ export default function CartPage() {
                         setPromoError(null);
                       }}
                       placeholder="e.g. IZZA10"
-                      className="h-11 flex-1 rounded-full border border-border bg-canvas px-4 text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-accent focus:outline-none"
+                      className="h-11 flex-1 border border-border bg-canvas px-3.5 text-sm uppercase text-ink placeholder:normal-case placeholder:text-muted focus:border-ink focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={isMutating}
-                      className="min-h-[44px] rounded-full bg-plum px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-accent disabled:opacity-40"
+                      className="min-h-[44px] bg-ink px-5 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-accent disabled:opacity-40"
                     >
                       Apply
                     </button>
@@ -301,22 +298,22 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="izza-cta-gradient mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white"
+              className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent"
             >
               <span>Proceed to Checkout</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-teal font-medium">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Razorpay Encrypted Online Checkout</span>
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted">
+              <ShieldCheck className="h-4 w-4 text-teal" aria-hidden="true" />
+              <span>Encrypted Online Checkout via Razorpay</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Mobile sticky checkout CTA */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/20 bg-white/95 px-4 pt-3 pb-safe backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pt-3 pb-safe backdrop-blur-md lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] uppercase tracking-[0.12em] text-muted">
@@ -328,7 +325,7 @@ export default function CartPage() {
           </div>
           <Link
             href="/checkout"
-            className="izza-cta-gradient flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center rounded-full px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white"
+            className="flex min-h-[48px] flex-1 max-w-[230px] items-center justify-center bg-ink px-5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-accent"
           >
             Checkout Now
           </Link>

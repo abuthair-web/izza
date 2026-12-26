@@ -34,7 +34,7 @@ export function BackButton({
       type="button"
       onClick={handleBack}
       aria-label={label}
-      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-border bg-white px-3.5 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent hover:bg-tint-rose/60 hover:text-accent ${className}`}
+      className={`inline-flex min-h-[40px] items-center gap-1.5 border border-border bg-surface px-3.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:text-accent ${className}`}
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
       <span>{label}</span>

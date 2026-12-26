@@ -41,6 +41,9 @@ export async function ProductListing({
         categories={categories}
         availableSizes={catalog.availableSizes}
         availableColors={catalog.availableColors}
+        availableFabrics={catalog.availableFabrics}
+        availableOccasions={catalog.availableOccasions}
+        catalogPriceRange={catalog.priceRange}
         hideCategoryFilter={hideCategoryFilter}
         emptyHeading={emptyHeading}
         emptyMessage={emptyMessage}

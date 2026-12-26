@@ -68,12 +68,11 @@ export function ShippingInformationStep({
   return (
     <section
       aria-labelledby="shipping-step-heading"
-      className="overflow-hidden rounded-2xl border border-border/80 bg-white shadow-[0_14px_38px_-26px_rgba(92,34,104,0.2)]"
+      className="border border-border bg-surface"
     >
-      {/* Amazon-grade structured header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-gradient-to-r from-tint-rose/75 via-tint-plum/55 to-tint-teal/65 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-stone/60 px-5 py-4 sm:px-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-plum text-xs font-bold text-white shadow-xs">
+          <span className="flex h-7 w-7 items-center justify-center bg-ink text-xs font-semibold text-white">
             1
           </span>
           <div>
@@ -84,12 +83,12 @@ export function ShippingInformationStep({
               Delivery Address
             </h2>
             <p className="mt-1 text-xs text-muted">
-              Where should we deliver your IZZA order?
+              Where should we deliver your order?
             </p>
           </div>
         </div>
 
-        <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-plum shadow-2xs">
+        <span className="text-xs font-medium text-muted">
           Step 1 of 2
         </span>
       </div>

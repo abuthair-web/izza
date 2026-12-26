@@ -304,7 +304,7 @@ export default async function AdminOverviewPage() {
                     </div>
                     <div className="mt-1.5 h-2 w-full bg-stone">
                       <div
-                        className="izza-gradient-bar h-full"
+                        className="izza-brand-line h-full"
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>

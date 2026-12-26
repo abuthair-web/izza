@@ -5,7 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Category, ProductWithDetails } from "@/types/commerce";
-import { formatINR } from "@/lib/pricing";
+import {
+  PRICE_BAND_OPTIONS,
+  PRODUCT_TYPE_OPTIONS,
+  SORT_OPTIONS,
+  type AvailabilityFilter,
+  type FabricName,
+  type OccasionName,
+} from "@/lib/catalog-facets";
 import { sortSizes } from "@/lib/variants";
 import { ProductCard } from "./ProductCard";
 
@@ -17,6 +24,9 @@ interface ProductListingClientProps {
   categories: Category[];
   availableSizes: string[];
   availableColors: Array<{ color_name: string; color_hex: string }>;
+  availableFabrics: FabricName[];
+  availableOccasions: OccasionName[];
+  catalogPriceRange: { minPaise: number; maxPaise: number };
   hideCategoryFilter?: boolean;
   emptyHeading?: string;
   emptyMessage?: string;
@@ -28,39 +38,58 @@ export function ProductListingClient({
   totalCount,
   page,
   limit,
-  categories,
   availableSizes,
   availableColors,
+  availableFabrics,
+  availableOccasions,
+  catalogPriceRange,
   hideCategoryFilter = false,
-  emptyHeading = "No pieces match your selection",
-  emptyMessage = "Try clearing one or more filters to view more of the IZZA collection.",
+  emptyHeading = "No styles match your current selection",
+  emptyMessage = "Try clearing one or more filters to view more from the IZZA collection.",
   configured,
 }: ProductListingClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const activeCategory = searchParams.get("category") ?? "";
+  const activeTypes = searchParams.getAll("type");
   const activeSizes = searchParams.getAll("size");
   const activeColors = searchParams.getAll("color");
-  const activeSort = searchParams.get("sort") ?? "featured";
-  const inStockOnly = searchParams.get("inStock") === "true";
+  const activeFabrics = searchParams.getAll("fabric");
+  const activeOccasions = searchParams.getAll("occasion");
+  const minPriceParam = searchParams.get("minPrice") ?? "";
   const maxPriceParam = searchParams.get("maxPrice") ?? "";
+  const availabilityParam = (searchParams.get("availability") ?? "in-stock") as AvailabilityFilter;
+  const rawSort = searchParams.get("sort") ?? "recommended";
+  const activeSort = rawSort === "featured" ? "recommended" : rawSort;
+
+  const sliderFloor = 0;
+  const sliderCeil = Math.max(
+    4000,
+    Math.ceil((catalogPriceRange.maxPaise || 400000) / 100 / 500) * 500
+  );
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [draftTypes, setDraftTypes] = useState<string[]>(activeTypes);
   const [draftSizes, setDraftSizes] = useState<string[]>(activeSizes);
   const [draftColors, setDraftColors] = useState<string[]>(activeColors);
-  const [draftInStock, setDraftInStock] = useState<boolean>(inStockOnly);
+  const [draftFabrics, setDraftFabrics] = useState<string[]>(activeFabrics);
+  const [draftOccasions, setDraftOccasions] = useState<string[]>(activeOccasions);
+  const [draftMinPrice, setDraftMinPrice] = useState<string>(minPriceParam);
   const [draftMaxPrice, setDraftMaxPrice] = useState<string>(maxPriceParam);
+  const [draftAvailability, setDraftAvailability] =
+    useState<AvailabilityFilter>(availabilityParam);
 
   const sortedSizes = sortSizes(availableSizes);
   const totalPages = Math.max(1, Math.ceil(totalCount / limit));
   const activeFilterCount =
+    (!hideCategoryFilter ? activeTypes.length : 0) +
     activeSizes.length +
     activeColors.length +
-    (inStockOnly ? 1 : 0) +
-    (maxPriceParam ? 1 : 0) +
-    (!hideCategoryFilter && activeCategory ? 1 : 0);
+    activeFabrics.length +
+    activeOccasions.length +
+    (minPriceParam || maxPriceParam ? 1 : 0) +
+    (availabilityParam !== "in-stock" ? 1 : 0);
 
   const updateUrlParams = (mutator: (params: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams.toString());
@@ -70,7 +99,10 @@ export function ProductListingClient({
     router.push(qs ? `${pathname}?${qs}` : pathname);
   };
 
-  const toggleMultiParam = (key: "size" | "color", val: string) => {
+  const toggleMultiParam = (
+    key: "type" | "size" | "color" | "fabric" | "occasion",
+    val: string
+  ) => {
     updateUrlParams((params) => {
       const current = params.getAll(key);
       params.delete(key);
@@ -79,6 +111,15 @@ export function ProductListingClient({
       } else {
         [...current, val].forEach((v) => params.append(key, v));
       }
+    });
+  };
+
+  const setPriceRange = (minRupees: string, maxRupees: string) => {
+    updateUrlParams((params) => {
+      if (minRupees && Number(minRupees) > 0) params.set("minPrice", minRupees);
+      else params.delete("minPrice");
+      if (maxRupees && Number(maxRupees) > 0) params.set("maxPrice", maxRupees);
+      else params.delete("maxPrice");
     });
   };
 
@@ -93,23 +134,44 @@ export function ProductListingClient({
   };
 
   const openMobileDrawer = () => {
+    setDraftTypes(activeTypes);
     setDraftSizes(activeSizes);
     setDraftColors(activeColors);
-    setDraftInStock(inStockOnly);
+    setDraftFabrics(activeFabrics);
+    setDraftOccasions(activeOccasions);
+    setDraftMinPrice(minPriceParam);
     setDraftMaxPrice(maxPriceParam);
+    setDraftAvailability(availabilityParam);
     setMobileFiltersOpen(true);
   };
 
   const applyMobileDrawer = () => {
     updateUrlParams((params) => {
-      params.delete("size");
-      params.delete("color");
-      draftSizes.forEach((s) => params.append("size", s));
-      draftColors.forEach((c) => params.append("color", c));
-      if (draftInStock) params.set("inStock", "true");
-      else params.delete("inStock");
-      if (draftMaxPrice) params.set("maxPrice", draftMaxPrice);
-      else params.delete("maxPrice");
+      for (const k of ["type", "size", "color", "fabric", "occasion"] as const) {
+        params.delete(k);
+      }
+      draftTypes.forEach((v) => params.append("type", v));
+      draftSizes.forEach((v) => params.append("size", v));
+      draftColors.forEach((v) => params.append("color", v));
+      draftFabrics.forEach((v) => params.append("fabric", v));
+      draftOccasions.forEach((v) => params.append("occasion", v));
+
+      if (draftMinPrice && Number(draftMinPrice) > 0) {
+        params.set("minPrice", draftMinPrice);
+      } else {
+        params.delete("minPrice");
+      }
+      if (draftMaxPrice && Number(draftMaxPrice) > 0) {
+        params.set("maxPrice", draftMaxPrice);
+      } else {
+        params.delete("maxPrice");
+      }
+
+      if (draftAvailability === "in-stock") {
+        params.delete("availability");
+      } else {
+        params.set("availability", draftAvailability);
+      }
     });
     setMobileFiltersOpen(false);
   };
@@ -135,31 +197,36 @@ export function ProductListingClient({
     );
   }
 
+  const sliderValue = maxPriceParam ? Math.min(sliderCeil, Number(maxPriceParam)) : sliderCeil;
+  const draftSliderValue = draftMaxPrice ? Math.min(sliderCeil, Number(draftMaxPrice)) : sliderCeil;
+
   return (
     <div>
-      {/* Top Toolbar: Result count + Mobile Filter Trigger + Sort */}
+      {/* Top Toolbar: Mobile Filter Trigger + Product Count + Separate Sort Control */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={openMobileDrawer}
-            className="inline-flex min-h-[44px] items-center gap-2 border border-border bg-surface px-4 text-xs font-medium uppercase tracking-[0.14em] text-ink lg:hidden"
+            className="inline-flex min-h-[44px] items-center gap-2 border border-ink bg-surface px-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
+            <span>
+              Filter Products{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+            </span>
           </button>
-          <p className="text-xs text-muted tabular-nums">
+          <p className="text-xs font-medium text-muted tabular-nums">
             Showing {products.length} of {totalCount}{" "}
-            {totalCount === 1 ? "piece" : "pieces"}
+            {totalCount === 1 ? "product" : "products"}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <label
             htmlFor="catalog-sort-select"
-            className="text-xs uppercase tracking-[0.12em] text-muted"
+            className="text-xs font-medium text-muted"
           >
-            Sort
+            Sort:
           </label>
           <select
             id="catalog-sort-select"
@@ -171,23 +238,40 @@ export function ProductListingClient({
             }
             className="h-11 border border-border bg-surface px-3 text-xs font-medium text-ink focus:border-ink focus:outline-none"
           >
-            <option value="featured">Featured</option>
-            <option value="newest">Newest Arrivals</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
+            {SORT_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
-      {/* Active filter pills */}
+      {/* Active Filter Summary Strip */}
       {activeFilterCount > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
+          {!hideCategoryFilter &&
+            activeTypes.map((t) => {
+              const label =
+                PRODUCT_TYPE_OPTIONS.find((o) => o.id === t)?.label ?? t;
+              return (
+                <button
+                  key={`pill-type-${t}`}
+                  type="button"
+                  onClick={() => toggleMultiParam("type", t)}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+                >
+                  <span>{label}</span>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              );
+            })}
           {activeSizes.map((s) => (
             <button
               key={`pill-size-${s}`}
               type="button"
               onClick={() => toggleMultiParam("size", s)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 border border-ink/30 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
             >
               <span>Size: {s}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -198,92 +282,152 @@ export function ProductListingClient({
               key={`pill-color-${c}`}
               type="button"
               onClick={() => toggleMultiParam("color", c)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 border border-ink/30 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
             >
-              <span>Color: {c}</span>
+              <span>Colour: {c}</span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ))}
-          {inStockOnly && (
+          {activeFabrics.map((f) => (
+            <button
+              key={`pill-fabric-${f}`}
+              type="button"
+              onClick={() => toggleMultiParam("fabric", f)}
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+            >
+              <span>Fabric: {f}</span>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ))}
+          {activeOccasions.map((o) => (
+            <button
+              key={`pill-occasion-${o}`}
+              type="button"
+              onClick={() => toggleMultiParam("occasion", o)}
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
+            >
+              <span>{o}</span>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ))}
+          {(minPriceParam || maxPriceParam) && (
             <button
               type="button"
-              onClick={() =>
-                updateUrlParams((params) => {
-                  params.delete("inStock");
-                })
-              }
-              className="inline-flex min-h-[36px] items-center gap-1.5 border border-ink/30 bg-surface px-3 text-xs text-ink hover:border-ink"
+              onClick={() => setPriceRange("", "")}
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink tabular-nums"
             >
-              <span>In Stock Only</span>
+              <span>
+                Price:{" "}
+                {minPriceParam && maxPriceParam
+                  ? `₹${minPriceParam}–₹${maxPriceParam}`
+                  : maxPriceParam
+                  ? `Up to ₹${maxPriceParam}`
+                  : `₹${minPriceParam}+`}
+              </span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
-          {maxPriceParam && (
+          {availabilityParam !== "in-stock" && (
             <button
               type="button"
               onClick={() =>
                 updateUrlParams((params) => {
-                  params.delete("maxPrice");
+                  params.delete("availability");
                 })
               }
-              className="inline-flex min-h-[36px] items-center gap-1.5 border border-ink/30 bg-surface px-3 text-xs text-ink hover:border-ink"
+              className="inline-flex min-h-[34px] items-center gap-1.5 border border-ink/25 bg-surface px-3 text-xs text-ink hover:border-ink"
             >
-              <span>Under {formatINR(Number(maxPriceParam) * 100)}</span>
+              <span>
+                {availabilityParam === "all"
+                  ? "Including Out of Stock"
+                  : "Out of Stock Only"}
+              </span>
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
           <button
             type="button"
             onClick={clearAllFilters}
-            className="ml-1 text-xs font-medium text-muted underline underline-offset-4 hover:text-ink"
+            className="ml-1 text-xs font-semibold uppercase tracking-[0.08em] text-accent underline underline-offset-4 hover:text-ink"
           >
             Clear All
           </button>
         </div>
       )}
 
-      <div className="flex flex-col gap-8 lg:flex-row">
-        {/* Desktop Sidebar Filters */}
+      <div className="flex flex-col gap-10 lg:flex-row">
+        {/* Desktop Architectural Filter Sidebar */}
         <aside
-          aria-label="Filter collection"
-          className="hidden w-60 shrink-0 lg:block"
+          aria-label="Filter products"
+          className="hidden w-64 shrink-0 lg:block"
         >
-          <div className="sticky top-28 space-y-6">
-            {!hideCategoryFilter && categories.length > 0 && (
+          <div className="sticky top-24 space-y-6">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                Filter Products
+              </h2>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="text-[11px] font-semibold uppercase tracking-[0.1em] text-accent hover:text-ink"
+                >
+                  Clear All
+                </button>
+              )}
+            </div>
+
+            {/* 1. Category / Product Type */}
+            {!hideCategoryFilter && (
               <div className="border-b border-border pb-5">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
                   Category
-                </h2>
-                <ul className="mt-3 space-y-2 text-sm">
-                  <li>
-                    <Link
-                      href="/shop"
-                      className={`block py-0.5 ${
-                        !activeCategory ? "font-semibold text-ink" : "text-muted hover:text-ink"
-                      }`}
-                    >
-                      All Womenswear
-                    </Link>
-                  </li>
-                  {categories.map((cat) => (
-                    <li key={cat.id}>
-                      <Link
-                        href={`/categories/${cat.slug}`}
-                        className="block py-0.5 text-muted hover:text-ink"
-                      >
-                        {cat.name}
-                      </Link>
-                    </li>
-                  ))}
+                </h3>
+                <ul className="mt-3 space-y-1.5 text-xs">
+                  {PRODUCT_TYPE_OPTIONS.map((opt) => {
+                    const selected =
+                      opt.id === "all"
+                        ? activeTypes.length === 0
+                        : activeTypes.includes(opt.id);
+                    return (
+                      <li key={opt.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (opt.id === "all") {
+                              updateUrlParams((params) => {
+                                params.delete("type");
+                              });
+                            } else {
+                              toggleMultiParam("type", opt.id);
+                            }
+                          }}
+                          className={`flex w-full items-center justify-between py-1 text-left transition-colors ${
+                            selected
+                              ? "font-semibold text-accent"
+                              : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {selected && opt.id !== "all" && (
+                            <span aria-hidden="true" className="text-[11px]">
+                              ✓
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}
 
+            {/* 2. Size (only sizes present in catalogue) */}
             {sortedSizes.length > 0 && (
               <div className="border-b border-border pb-5">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
                   Size
-                </h2>
+                </h3>
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {sortedSizes.map((size) => {
                     const selected = activeSizes.includes(size);
@@ -293,7 +437,7 @@ export function ProductListingClient({
                         type="button"
                         onClick={() => toggleMultiParam("size", size)}
                         aria-pressed={selected}
-                        className={`min-h-[40px] border px-2 text-xs font-medium transition ${
+                        className={`min-h-[38px] border px-2 text-xs font-medium transition-colors ${
                           selected
                             ? "border-ink bg-ink text-white"
                             : "border-border bg-surface text-ink hover:border-ink"
@@ -307,12 +451,13 @@ export function ProductListingClient({
               </div>
             )}
 
+            {/* 3. Colour Swatches with Names */}
             {availableColors.length > 0 && (
               <div className="border-b border-border pb-5">
-                <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                  Color
-                </h2>
-                <ul className="mt-3 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                  Colour
+                </h3>
+                <ul className="mt-3 grid grid-cols-2 gap-x-2 gap-y-2">
                   {availableColors.map((c) => {
                     const selected = activeColors.includes(c.color_name);
                     return (
@@ -321,17 +466,19 @@ export function ProductListingClient({
                           type="button"
                           onClick={() => toggleMultiParam("color", c.color_name)}
                           aria-pressed={selected}
-                          className={`flex w-full items-center gap-2.5 py-1 text-left text-xs transition ${
+                          className={`flex w-full items-center gap-2 py-1 text-left text-xs transition-colors ${
                             selected ? "font-semibold text-ink" : "text-muted hover:text-ink"
                           }`}
                         >
                           <span
-                            className={`h-4 w-4 rounded-full border ${
-                              selected ? "ring-2 ring-ink ring-offset-1" : "border-ink/25"
+                            className={`h-3.5 w-3.5 shrink-0 rounded-full border ${
+                              selected
+                                ? "ring-2 ring-ink ring-offset-1 border-transparent"
+                                : "border-ink/25"
                             }`}
-                            style={{ backgroundColor: c.color_hex }}
+                            style={{ background: c.color_hex }}
                           />
-                          <span>{c.color_name}</span>
+                          <span className="truncate">{c.color_name}</span>
                         </button>
                       </li>
                     );
@@ -340,53 +487,167 @@ export function ProductListingClient({
               </div>
             )}
 
+            {/* 4. Price Slider & Bands */}
             <div className="border-b border-border pb-5">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                Price Ceiling
-              </h2>
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                  Price
+                </h3>
+                <span className="text-[11px] font-medium text-ink tabular-nums">
+                  {maxPriceParam ? `Up to ₹${maxPriceParam}` : `Up to ₹${sliderCeil}+`}
+                </span>
+              </div>
+              <div className="mt-3">
+                <label htmlFor="desktop-price-slider" className="sr-only">
+                  Maximum price filter
+                </label>
+                <input
+                  id="desktop-price-slider"
+                  type="range"
+                  min={499}
+                  max={sliderCeil}
+                  step={100}
+                  value={sliderValue}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setPriceRange(minPriceParam, val >= sliderCeil ? "" : String(val));
+                  }}
+                  className="w-full cursor-pointer accent-ink"
+                />
+                <div className="mt-1 flex justify-between text-[11px] text-muted tabular-nums">
+                  <span>₹{sliderFloor}</span>
+                  <span>₹{sliderCeil}+</span>
+                </div>
+              </div>
+              <div className="mt-3 space-y-1.5 text-xs">
+                {PRICE_BAND_OPTIONS.map((band) => {
+                  const selected =
+                    minPriceParam === (band.minRupees > 0 ? String(band.minRupees) : "") &&
+                    maxPriceParam === (band.maxRupees ? String(band.maxRupees) : "");
+                  return (
+                    <button
+                      key={band.id}
+                      type="button"
+                      onClick={() => {
+                        if (selected) {
+                          setPriceRange("", "");
+                        } else {
+                          setPriceRange(
+                            band.minRupees > 0 ? String(band.minRupees) : "",
+                            band.maxRupees ? String(band.maxRupees) : ""
+                          );
+                        }
+                      }}
+                      className={`block w-full py-0.5 text-left transition-colors ${
+                        selected ? "font-semibold text-accent" : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {band.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5. Fabric (only fabrics actually available in products) */}
+            {availableFabrics.length > 0 && (
+              <div className="border-b border-border pb-5">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                  Fabric
+                </h3>
+                <div className="mt-3 space-y-2 text-xs">
+                  {availableFabrics.map((fabric) => {
+                    const checked = activeFabrics.includes(fabric);
+                    return (
+                      <label
+                        key={fabric}
+                        className="flex cursor-pointer items-center gap-2.5 py-0.5"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleMultiParam("fabric", fabric)}
+                          className="h-4 w-4 accent-ink"
+                        />
+                        <span className={checked ? "font-semibold text-ink" : "text-muted"}>
+                          {fabric}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 6. Occasion */}
+            {availableOccasions.length > 0 && (
+              <div className="border-b border-border pb-5">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                  Occasion
+                </h3>
+                <div className="mt-3 space-y-2 text-xs">
+                  {availableOccasions.map((occ) => {
+                    const checked = activeOccasions.includes(occ);
+                    return (
+                      <label
+                        key={occ}
+                        className="flex cursor-pointer items-center gap-2.5 py-0.5"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleMultiParam("occasion", occ)}
+                          className="h-4 w-4 accent-ink"
+                        />
+                        <span className={checked ? "font-semibold text-ink" : "text-muted"}>
+                          {occ}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 7. Availability (In Stock by default, optionally include unavailable) */}
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                Availability
+              </h3>
               <div className="mt-3 space-y-2 text-xs">
                 {[
-                  { label: "All Prices", val: "" },
-                  { label: "Under ₹2,500", val: "2500" },
-                  { label: "Under ₹4,000", val: "4000" },
-                  { label: "Under ₹5,000", val: "5000" },
+                  { id: "in-stock" as const, label: "In Stock" },
+                  { id: "all" as const, label: "Include Out of Stock" },
+                  { id: "out-of-stock" as const, label: "Out of Stock Only" },
                 ].map((opt) => (
-                  <label key={opt.label} className="flex cursor-pointer items-center gap-2.5 py-0.5">
+                  <label
+                    key={opt.id}
+                    className="flex cursor-pointer items-center gap-2.5 py-0.5"
+                  >
                     <input
                       type="radio"
-                      name="desktop-price"
-                      checked={maxPriceParam === opt.val}
+                      name="desktop-availability"
+                      checked={availabilityParam === opt.id}
                       onChange={() =>
                         updateUrlParams((params) => {
-                          if (opt.val) params.set("maxPrice", opt.val);
-                          else params.delete("maxPrice");
+                          if (opt.id === "in-stock") params.delete("availability");
+                          else params.set("availability", opt.id);
                         })
                       }
                       className="accent-ink"
                     />
-                    <span className={maxPriceParam === opt.val ? "font-medium text-ink" : "text-muted"}>
+                    <span
+                      className={
+                        availabilityParam === opt.id
+                          ? "font-semibold text-ink"
+                          : "text-muted"
+                      }
+                    >
                       {opt.label}
                     </span>
                   </label>
                 ))}
               </div>
-            </div>
-
-            <div>
-              <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
-                <input
-                  type="checkbox"
-                  checked={inStockOnly}
-                  onChange={(e) =>
-                    updateUrlParams((params) => {
-                      if (e.target.checked) params.set("inStock", "true");
-                      else params.delete("inStock");
-                    })
-                  }
-                  className="h-4 w-4 accent-ink"
-                />
-                <span>In stock only</span>
-              </label>
             </div>
           </div>
         </aside>
@@ -402,16 +663,16 @@ export function ProductListingClient({
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="min-h-[44px] bg-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-white"
+                    className="min-h-[44px] bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white"
                   >
-                    Clear All Filters
+                    Clear All
                   </button>
                 )}
                 <Link
                   href="/shop"
-                  className="inline-flex min-h-[44px] items-center border border-ink px-6 py-3 text-xs font-medium uppercase tracking-[0.14em] text-ink"
+                  className="inline-flex min-h-[44px] items-center border border-ink px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-ink"
                 >
-                  Browse All Womenswear
+                  View In-Stock Collection
                 </Link>
               </div>
             </div>
@@ -460,23 +721,26 @@ export function ProductListingClient({
         </div>
       </div>
 
-      {/* Mobile Batch-Apply Filter Drawer */}
+      {/* Mobile Bottom-Sheet Filter Drawer */}
       {mobileFiltersOpen && (
         <div
-          className="fixed inset-0 z-50 flex h-dvh lg:hidden"
+          className="fixed inset-0 z-50 flex h-dvh items-end lg:hidden"
           role="dialog"
           aria-modal="true"
-          aria-label="Filter collection"
+          aria-label="Filter products"
         >
           <button
             type="button"
             aria-label="Close filters"
             onClick={() => setMobileFiltersOpen(false)}
-            className="fixed inset-0 bg-ink/40"
+            className="fixed inset-0 bg-ink/45"
           />
-          <div className="relative z-10 flex h-full w-[88%] max-w-sm flex-col bg-surface shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <h2 className="font-display text-2xl text-ink">Refine Edit</h2>
+          <div className="relative z-10 flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl">
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border" aria-hidden="true" />
+            <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+              <h2 className="font-display text-2xl font-semibold text-ink">
+                Filter Products
+              </h2>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
@@ -488,9 +752,49 @@ export function ProductListingClient({
             </div>
 
             <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+              {!hideCategoryFilter && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                    Category
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {PRODUCT_TYPE_OPTIONS.map((opt) => {
+                      const active =
+                        opt.id === "all"
+                          ? draftTypes.length === 0
+                          : draftTypes.includes(opt.id);
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            if (opt.id === "all") {
+                              setDraftTypes([]);
+                            } else {
+                              setDraftTypes((prev) =>
+                                prev.includes(opt.id)
+                                  ? prev.filter((x) => x !== opt.id)
+                                  : [...prev, opt.id]
+                              );
+                            }
+                          }}
+                          className={`min-h-[40px] border px-3 text-xs font-medium ${
+                            active
+                              ? "border-ink bg-ink text-white"
+                              : "border-border bg-surface text-ink"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {sortedSizes.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
                     Size
                   </p>
                   <div className="mt-3 grid grid-cols-4 gap-2">
@@ -521,8 +825,8 @@ export function ProductListingClient({
 
               {availableColors.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                    Color
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                    Colour
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {availableColors.map((c) => {
@@ -538,13 +842,13 @@ export function ProductListingClient({
                                 : [...prev, c.color_name]
                             )
                           }
-                          className={`inline-flex min-h-[44px] items-center gap-2 border px-3 text-xs ${
+                          className={`inline-flex min-h-[42px] items-center gap-2 border px-3 text-xs ${
                             active ? "border-ink bg-stone font-semibold" : "border-border"
                           }`}
                         >
                           <span
                             className="h-3.5 w-3.5 rounded-full border border-ink/25"
-                            style={{ backgroundColor: c.color_hex }}
+                            style={{ background: c.color_hex }}
                           />
                           <span>{c.color_name}</span>
                         </button>
@@ -555,24 +859,142 @@ export function ProductListingClient({
               )}
 
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink">
-                  Price Ceiling
-                </p>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                    Price
+                  </p>
+                  <span className="text-xs font-medium text-ink tabular-nums">
+                    {draftMaxPrice ? `Up to ₹${draftMaxPrice}` : `Up to ₹${sliderCeil}+`}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={499}
+                  max={sliderCeil}
+                  step={100}
+                  value={draftSliderValue}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setDraftMaxPrice(val >= sliderCeil ? "" : String(val));
+                  }}
+                  aria-label="Mobile maximum price slider"
+                  className="mt-2.5 w-full accent-ink"
+                />
                 <div className="mt-3 grid grid-cols-2 gap-2">
+                  {PRICE_BAND_OPTIONS.map((band) => {
+                    const minStr = band.minRupees > 0 ? String(band.minRupees) : "";
+                    const maxStr = band.maxRupees ? String(band.maxRupees) : "";
+                    const active = draftMinPrice === minStr && draftMaxPrice === maxStr;
+                    return (
+                      <button
+                        key={band.id}
+                        type="button"
+                        onClick={() => {
+                          if (active) {
+                            setDraftMinPrice("");
+                            setDraftMaxPrice("");
+                          } else {
+                            setDraftMinPrice(minStr);
+                            setDraftMaxPrice(maxStr);
+                          }
+                        }}
+                        className={`min-h-[42px] border px-2.5 text-xs ${
+                          active
+                            ? "border-ink bg-ink text-white"
+                            : "border-border text-ink"
+                        }`}
+                      >
+                        {band.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {availableFabrics.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                    Fabric
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {availableFabrics.map((fabric) => {
+                      const active = draftFabrics.includes(fabric);
+                      return (
+                        <button
+                          key={fabric}
+                          type="button"
+                          onClick={() =>
+                            setDraftFabrics((prev) =>
+                              prev.includes(fabric)
+                                ? prev.filter((x) => x !== fabric)
+                                : [...prev, fabric]
+                            )
+                          }
+                          className={`min-h-[42px] border px-3 text-xs ${
+                            active
+                              ? "border-ink bg-ink text-white"
+                              : "border-border bg-surface text-ink"
+                          }`}
+                        >
+                          {fabric}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {availableOccasions.length > 0 && (
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                    Occasion
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {availableOccasions.map((occ) => {
+                      const active = draftOccasions.includes(occ);
+                      return (
+                        <button
+                          key={occ}
+                          type="button"
+                          onClick={() =>
+                            setDraftOccasions((prev) =>
+                              prev.includes(occ)
+                                ? prev.filter((x) => x !== occ)
+                                : [...prev, occ]
+                            )
+                          }
+                          className={`min-h-[42px] border px-3 text-xs ${
+                            active
+                              ? "border-ink bg-ink text-white"
+                              : "border-border bg-surface text-ink"
+                          }`}
+                        >
+                          {occ}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink">
+                  Availability
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
                   {[
-                    { label: "All", val: "" },
-                    { label: "Under ₹2,500", val: "2500" },
-                    { label: "Under ₹4,000", val: "4000" },
-                    { label: "Under ₹5,000", val: "5000" },
+                    { id: "in-stock" as const, label: "In Stock" },
+                    { id: "all" as const, label: "Include Out of Stock" },
+                    { id: "out-of-stock" as const, label: "Out of Stock Only" },
                   ].map((opt) => (
                     <button
-                      key={opt.label}
+                      key={opt.id}
                       type="button"
-                      onClick={() => setDraftMaxPrice(opt.val)}
-                      className={`min-h-[44px] border px-3 text-xs ${
-                        draftMaxPrice === opt.val
+                      onClick={() => setDraftAvailability(opt.id)}
+                      className={`min-h-[42px] border px-3 text-xs ${
+                        draftAvailability === opt.id
                           ? "border-ink bg-ink text-white"
-                          : "border-border text-ink"
+                          : "border-border bg-surface text-ink"
                       }`}
                     >
                       {opt.label}
@@ -580,35 +1002,29 @@ export function ProductListingClient({
                   ))}
                 </div>
               </div>
-
-              <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm text-ink">
-                <input
-                  type="checkbox"
-                  checked={draftInStock}
-                  onChange={(e) => setDraftInStock(e.target.checked)}
-                  className="h-5 w-5 accent-ink"
-                />
-                <span>Show in-stock pieces only</span>
-              </label>
             </div>
 
             <div className="grid grid-cols-2 gap-3 border-t border-border bg-canvas px-5 py-4 pb-safe">
               <button
                 type="button"
                 onClick={() => {
+                  setDraftTypes([]);
                   setDraftSizes([]);
                   setDraftColors([]);
-                  setDraftInStock(false);
+                  setDraftFabrics([]);
+                  setDraftOccasions([]);
+                  setDraftMinPrice("");
                   setDraftMaxPrice("");
+                  setDraftAvailability("in-stock");
                 }}
-                className="min-h-[48px] border border-ink/30 bg-surface text-xs font-medium uppercase tracking-[0.14em] text-ink"
+                className="min-h-[48px] border border-ink/30 bg-surface text-xs font-semibold uppercase tracking-[0.14em] text-ink"
               >
-                Reset
+                Clear All
               </button>
               <button
                 type="button"
                 onClick={applyMobileDrawer}
-                className="min-h-[48px] bg-ink text-xs font-medium uppercase tracking-[0.14em] text-white"
+                className="min-h-[48px] bg-ink text-xs font-semibold uppercase tracking-[0.14em] text-white"
               >
                 Apply Filters
               </button>

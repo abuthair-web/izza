@@ -6,9 +6,9 @@ import { parseCatalogSearchParams, type RawSearchParams } from "@/lib/search-par
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shop All Womenswear",
+  title: "Shop Women's Clothing",
   description:
-    "Explore IZZA minimal luxury womenswear — dresses, co-ord sets, kurtas, blouses, and tailored trousers.",
+    "Explore women's kurtis, suit sets, western wear, co-ord sets, dresses and everyday bottoms. Shop online with pan-India delivery.",
 };
 
 export default async function ShopPage({
@@ -21,20 +21,18 @@ export default async function ShopPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-      <div className="mb-4">
+      <div className="mb-5">
         <BackButton fallbackHref="/" label="Back to Home" />
       </div>
-      <div className="mb-8 border-b border-border pb-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-          Collection
-        </p>
-        <h1 className="mt-1 font-display text-4xl font-medium text-ink">
-          All Womenswear
+
+      <header className="mb-8 border-b border-border pb-6">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-teal sm:text-5xl">
+          Shop Women&apos;s Clothing
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Effortless luxury pieces in natural linens, mulberry silk, and handwoven Chanderi. Filter by size, color, or price.
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#4A433D] sm:text-[15px]">
+          Explore women&apos;s kurtis, suit sets, western wear, co-ord sets, dresses and everyday bottoms. Find your favourite styles for casual outings, work and special occasions. Shop online with pan-India delivery.
         </p>
-      </div>
+      </header>
 
       <ProductListing queryOptions={queryOptions} />
     </div>

@@ -424,7 +424,7 @@ export function AdminSettingsClient({
                   <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
                     Trending Styles
                   </h3>
-                  <span className="rounded-full bg-tint-rose px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+                  <span className="bg-stone px-2.5 py-0.5 text-[11px] font-semibold text-accent">
                     {trendingIds.length} selected
                   </span>
                 </div>
@@ -440,7 +440,7 @@ export function AdminSettingsClient({
                           key={`trend-${p.id}`}
                           className={`flex cursor-pointer items-center gap-3 border p-2 transition ${
                             checked
-                              ? "border-accent bg-tint-rose/60"
+                              ? "border-accent bg-stone"
                               : "border-border bg-white hover:border-accent/50"
                           }`}
                         >
@@ -486,7 +486,7 @@ export function AdminSettingsClient({
                   <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-teal">
                     Customer Favorites
                   </h3>
-                  <span className="rounded-full bg-tint-teal px-2.5 py-0.5 text-[11px] font-semibold text-teal">
+                  <span className="bg-stone px-2.5 py-0.5 text-[11px] font-semibold text-teal">
                     {favoriteIds.length} selected
                   </span>
                 </div>
@@ -502,7 +502,7 @@ export function AdminSettingsClient({
                           key={`fav-${p.id}`}
                           className={`flex cursor-pointer items-center gap-3 border p-2 transition ${
                             checked
-                              ? "border-teal bg-tint-teal/70"
+                              ? "border-teal bg-stone"
                               : "border-border bg-white hover:border-teal/50"
                           }`}
                         >

@@ -8,6 +8,18 @@ import type {
 import { hasSupabasePublicEnv } from "./supabase/env";
 import { createPublicSupabaseClient } from "./supabase/public";
 import { getTotalStock } from "./variants";
+import {
+  COLOR_FAMILY_SWATCHES,
+  extractProductFabrics,
+  extractProductOccasions,
+  getProductDiscountPercent,
+  matchColorFamily,
+  matchProductType,
+  type AvailabilityFilter,
+  type CatalogSortId,
+  type FabricName,
+  type OccasionName,
+} from "./catalog-facets";
 
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   id: 1,
@@ -23,11 +35,10 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   flat_shipping_paise: 0,
   free_shipping_threshold_paise: 0,
   return_window_days: 7,
-  announcement_text:
-    "Love Yourself, Everyday. • Salem Flagship • GST-Inclusive Pricing & Razorpay Checkout",
+  announcement_text: "",
   razorpay_enabled: true,
   hero_image_url: "/images/hero-editorial.svg",
-  hero_eyebrow: "Salem Flagship • Love Yourself, Everyday.",
+  hero_eyebrow: "",
   hero_title: "Effortless Kurtis, Western Wear & Tailored Bottoms.",
   hero_subtitle:
     "Discover side-cut & umbrella-cut kurtis, 2-piece & 3-piece sets, unstitched chudidhar materials, western tops, co-ord sets, maxi dresses, and everyday bottom wear.",
@@ -152,16 +163,20 @@ function normalizeProductRow(row: RawProductRow): ProductWithDetails {
 
 export interface CatalogQueryOptions {
   categorySlug?: string;
+  productTypes?: string[];
   subcategory?: string;
   searchQuery?: string;
   sizes?: string[];
   colors?: string[];
+  fabrics?: string[];
+  occasions?: string[];
   minPricePaise?: number;
   maxPricePaise?: number;
+  availability?: AvailabilityFilter;
   inStockOnly?: boolean;
   featuredOnly?: boolean;
   bestsellerOnly?: boolean;
-  sort?: "featured" | "newest" | "price-asc" | "price-desc";
+  sort?: CatalogSortId;
   page?: number;
   limit?: number;
 }
@@ -171,6 +186,8 @@ export interface CatalogResult {
   totalCount: number;
   availableSizes: string[];
   availableColors: Array<{ color_name: string; color_hex: string }>;
+  availableFabrics: FabricName[];
+  availableOccasions: OccasionName[];
   priceRange: { minPaise: number; maxPaise: number };
   configured: boolean;
 }
@@ -184,6 +201,8 @@ export async function getCatalogProducts(
       totalCount: 0,
       availableSizes: [],
       availableColors: [],
+      availableFabrics: [],
+      availableOccasions: [],
       priceRange: { minPaise: 0, maxPaise: 0 },
       configured: false,
     };
@@ -201,6 +220,8 @@ export async function getCatalogProducts(
           totalCount: 0,
           availableSizes: [],
           availableColors: [],
+          availableFabrics: [],
+          availableOccasions: [],
           priceRange: { minPaise: 0, maxPaise: 0 },
           configured: true,
         };
@@ -250,6 +271,8 @@ export async function getCatalogProducts(
         totalCount: 0,
         availableSizes: [],
         availableColors: [],
+        availableFabrics: [],
+        availableOccasions: [],
         priceRange: { minPaise: 0, maxPaise: 0 },
         configured: true,
       };
@@ -257,9 +280,11 @@ export async function getCatalogProducts(
 
     const allProducts = (data as unknown as RawProductRow[]).map(normalizeProductRow);
 
-    // Collect facet options before applying attribute filters
+    // Collect facet options strictly from what is actually present in the catalog
     const sizeSet = new Set<string>();
-    const colorMap = new Map<string, string>();
+    const colorFamilySet = new Set<string>();
+    const fabricSet = new Set<FabricName>();
+    const occasionSet = new Set<OccasionName>();
     let minAll = Number.POSITIVE_INFINITY;
     let maxAll = 0;
 
@@ -268,13 +293,26 @@ export async function getCatalogProducts(
       maxAll = Math.max(maxAll, prod.base_price_paise);
       for (const v of prod.variants) {
         sizeSet.add(v.size);
-        if (!colorMap.has(v.color_name)) {
-          colorMap.set(v.color_name, v.color_hex);
-        }
+        colorFamilySet.add(matchColorFamily(v.color_name));
+      }
+      for (const fab of extractProductFabrics(prod)) {
+        fabricSet.add(fab);
+      }
+      for (const occ of extractProductOccasions(prod)) {
+        occasionSet.add(occ);
       }
     }
 
     let filtered = allProducts;
+
+    if (options.productTypes && options.productTypes.length > 0) {
+      const types = options.productTypes.filter((t) => t !== "all");
+      if (types.length > 0) {
+        filtered = filtered.filter((p) =>
+          types.some((t) => matchProductType(p, t))
+        );
+      }
+    }
 
     if (options.sizes && options.sizes.length > 0) {
       const wanted = new Set(options.sizes.map((s) => s.toUpperCase()));
@@ -286,9 +324,27 @@ export async function getCatalogProducts(
     if (options.colors && options.colors.length > 0) {
       const wanted = new Set(options.colors.map((c) => c.toLowerCase()));
       filtered = filtered.filter((p) =>
-        p.variants.some(
-          (v) => wanted.has(v.color_name.toLowerCase()) && v.stock_count > 0
-        )
+        p.variants.some((v) => {
+          const family = matchColorFamily(v.color_name).toLowerCase();
+          return (
+            (wanted.has(family) || wanted.has(v.color_name.toLowerCase())) &&
+            v.stock_count > 0
+          );
+        })
+      );
+    }
+
+    if (options.fabrics && options.fabrics.length > 0) {
+      const wantedFabrics = new Set(options.fabrics.map((f) => f.toLowerCase()));
+      filtered = filtered.filter((p) =>
+        extractProductFabrics(p).some((f) => wantedFabrics.has(f.toLowerCase()))
+      );
+    }
+
+    if (options.occasions && options.occasions.length > 0) {
+      const wantedOccasions = new Set(options.occasions.map((o) => o.toLowerCase()));
+      filtered = filtered.filter((p) =>
+        extractProductOccasions(p).some((o) => wantedOccasions.has(o.toLowerCase()))
       );
     }
 
@@ -298,18 +354,30 @@ export async function getCatalogProducts(
     if (typeof options.maxPricePaise === "number") {
       filtered = filtered.filter((p) => p.base_price_paise <= options.maxPricePaise!);
     }
-    if (options.inStockOnly) {
+
+    const availability: AvailabilityFilter =
+      options.availability ?? (options.inStockOnly ? "in-stock" : "in-stock");
+    if (availability === "in-stock") {
       filtered = filtered.filter((p) => getTotalStock(p.variants) > 0);
+    } else if (availability === "out-of-stock") {
+      filtered = filtered.filter((p) => getTotalStock(p.variants) <= 0);
     }
 
-    const sort = options.sort ?? "featured";
+    const sort: CatalogSortId = options.sort ?? "recommended";
     filtered.sort((a, b) => {
       if (sort === "price-asc") return a.base_price_paise - b.base_price_paise;
       if (sort === "price-desc") return b.base_price_paise - a.base_price_paise;
       if (sort === "newest") {
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
-      // Featured default: featured & bestseller items first
+      if (sort === "bestselling") {
+        const bestDiff = (b.is_bestseller ? 1 : 0) - (a.is_bestseller ? 1 : 0);
+        if (bestDiff !== 0) return bestDiff;
+      }
+      if (sort === "discount-desc") {
+        const discDiff = getProductDiscountPercent(b) - getProductDiscountPercent(a);
+        if (discDiff !== 0) return discDiff;
+      }
       const scoreA = (a.is_featured ? 2 : 0) + (a.is_bestseller ? 1 : 0);
       const scoreB = (b.is_featured ? 2 : 0) + (b.is_bestseller ? 1 : 0);
       if (scoreB !== scoreA) return scoreB - scoreA;
@@ -322,14 +390,17 @@ export async function getCatalogProducts(
     const start = (page - 1) * limit;
     const paged = filtered.slice(start, start + limit);
 
+    const availableColors = COLOR_FAMILY_SWATCHES.filter((c) =>
+      colorFamilySet.has(c.name)
+    ).map((c) => ({ color_name: c.name, color_hex: c.hex }));
+
     return {
       products: paged,
       totalCount,
       availableSizes: Array.from(sizeSet),
-      availableColors: Array.from(colorMap.entries()).map(([color_name, color_hex]) => ({
-        color_name,
-        color_hex,
-      })),
+      availableColors,
+      availableFabrics: Array.from(fabricSet),
+      availableOccasions: Array.from(occasionSet),
       priceRange: {
         minPaise: Number.isFinite(minAll) ? minAll : 0,
         maxPaise: maxAll,
@@ -342,6 +413,8 @@ export async function getCatalogProducts(
       totalCount: 0,
       availableSizes: [],
       availableColors: [],
+      availableFabrics: [],
+      availableOccasions: [],
       priceRange: { minPaise: 0, maxPaise: 0 },
       configured: true,
     };

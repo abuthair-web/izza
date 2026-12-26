@@ -213,7 +213,7 @@ export function CheckoutClient({
         description: `Order ${orderData.orderNumber}`,
         order_id: orderData.razorpayOrderId,
         prefill: orderData.prefill,
-        theme: { color: "#C82563" },
+        theme: { color: "#9F1D4C" },
         modal: {
           ondismiss: async () => {
             await fetch("/api/checkout/fail", {
@@ -343,16 +343,13 @@ export function CheckoutClient({
         </div>
         <div className="mb-8 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
           <div>
-            <p className="inline-flex items-center rounded-full bg-tint-plum px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-plum">
-              Express Checkout
-            </p>
-            <h1 className="mt-2 font-display text-3xl font-semibold text-ink sm:text-4xl">
-              Complete Your Order
+            <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
+              Checkout
             </h1>
           </div>
           <Link
             href="/cart"
-            className="rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
+            className="text-xs font-semibold uppercase tracking-[0.12em] text-ink underline decoration-border underline-offset-4 transition-colors hover:text-accent"
           >
             Edit Bag
           </Link>
@@ -402,12 +399,12 @@ export function CheckoutClient({
               <button
                 type="submit"
                 disabled={submitting || !settings.razorpay_enabled}
-                className="izza-cta-gradient flex min-h-[54px] w-full items-center justify-center gap-2 rounded-full px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-45"
+                className="flex min-h-[54px] w-full items-center justify-center gap-2 bg-ink px-8 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:opacity-45"
               >
                 <Lock className="h-4 w-4" aria-hidden="true" />
                 <span>
                   {submitting
-                    ? "Opening Razorpay Checkout..."
+                    ? "Opening Razorpay Checkout…"
                     : `Pay Securely — ${formatINR(cart.total_paise)}`}
                 </span>
               </button>
@@ -416,7 +413,7 @@ export function CheckoutClient({
                 <Link href="/terms" className="underline">
                   Terms
                 </Link>{" "}
-                &{" "}
+                &amp;{" "}
                 <Link href="/shipping-returns" className="underline">
                   Return Policy
                 </Link>
@@ -427,7 +424,7 @@ export function CheckoutClient({
 
           {/* Desktop sticky Order Summary */}
           <div className="hidden lg:col-span-5 lg:block">
-            <div className="sticky top-28">
+            <div className="sticky top-24">
               <OrderSummary
                 cart={cart}
                 onApplyCoupon={applyCoupon}
@@ -438,16 +435,16 @@ export function CheckoutClient({
           </div>
 
           {/* Mobile sticky bottom Pay Now bar */}
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/20 bg-white/95 px-4 pt-3 pb-safe backdrop-blur-md lg:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pt-3 pb-safe backdrop-blur-md lg:hidden">
             <button
               type="submit"
               disabled={submitting || !settings.razorpay_enabled}
-              className="izza-cta-gradient flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:opacity-45"
+              className="flex min-h-[50px] w-full items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:opacity-45"
             >
               <Lock className="h-4 w-4" aria-hidden="true" />
               <span>
                 {submitting
-                  ? "Opening Razorpay..."
+                  ? "Opening Razorpay…"
                   : `Pay ${formatINR(cart.total_paise)}`}
               </span>
             </button>

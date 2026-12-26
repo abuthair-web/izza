@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, ShieldCheck, Smartphone } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 
 interface PaymentInformationStepProps {
   razorpayEnabled: boolean;
@@ -16,11 +16,11 @@ export function PaymentInformationStep({
   return (
     <section
       aria-labelledby="payment-step-heading"
-      className="overflow-hidden rounded-2xl border border-border/80 bg-white shadow-[0_14px_38px_-26px_rgba(15,118,110,0.22)]"
+      className="border border-border bg-surface"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-gradient-to-r from-tint-teal/80 via-tint-plum/45 to-tint-rose/60 px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-stone/60 px-5 py-4 sm:px-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal text-xs font-bold text-white shadow-xs">
+          <span className="flex h-7 w-7 items-center justify-center bg-ink text-xs font-semibold text-white">
             2
           </span>
           <div>
@@ -31,11 +31,11 @@ export function PaymentInformationStep({
               Online Payment
             </h2>
             <p className="mt-1 text-xs text-muted">
-              Encrypted instant payment via Razorpay
+              Encrypted checkout via Razorpay
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-teal shadow-2xs">
+        <span className="text-xs font-medium text-muted">
           Step 2 of 2
         </span>
       </div>
@@ -48,9 +48,9 @@ export function PaymentInformationStep({
         ) : (
           <div className="space-y-3">
             <label
-              className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+              className={`flex cursor-pointer items-start gap-3.5 border p-4 transition-colors ${
                 selectedMethod === "RAZORPAY"
-                  ? "border-teal/50 bg-tint-teal/35 ring-2 ring-teal/15"
+                  ? "border-ink bg-canvas"
                   : "border-border bg-surface"
               }`}
             >
@@ -60,40 +60,28 @@ export function PaymentInformationStep({
                 value="RAZORPAY"
                 checked={selectedMethod === "RAZORPAY"}
                 onChange={() => onSelectMethod("RAZORPAY")}
-                className="mt-1 h-4 w-4 accent-teal"
+                className="mt-1 h-4 w-4 accent-ink"
               />
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-ink">
-                    Razorpay Secure Online Payment
+                    Razorpay Online Payment
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-teal shadow-2xs">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-teal">
                     <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                     Encrypted
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Pay seamlessly via UPI (GPay, PhonePe, Paytm, QR), Credit/Debit Cards, Netbanking, or Wallets. Instant order confirmation.
+                  Pay using UPI (GPay, PhonePe, Paytm), Credit or Debit Cards, Netbanking, or Wallets with instant order confirmation.
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-tint-rose px-3 py-1 text-accent">
-                    <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                    UPI Instant
-                  </span>
-                  <span className="rounded-full bg-tint-plum px-3 py-1 text-plum">
-                    Visa / Mastercard / RuPay
-                  </span>
-                  <span className="rounded-full bg-tint-teal px-3 py-1 text-teal">
-                    Netbanking
-                  </span>
-                </div>
               </div>
             </label>
 
             <div className="flex items-center gap-2 pt-1 text-xs text-muted">
               <ShieldCheck className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
               <span>
-                Your card and UPI credentials are processed directly by Razorpay and never touch IZZA servers.
+                Your payment details are processed directly by Razorpay and never stored on IZZA servers.
               </span>
             </div>
           </div>

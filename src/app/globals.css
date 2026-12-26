@@ -1,23 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --color-canvas: #faf7f9;
+  --color-canvas: #faf8f5;
   --color-surface: #ffffff;
-  --color-stone: #f4ecf1;
-  --color-tint-rose: #fdf0f5;
-  --color-tint-plum: #f5eff8;
-  --color-tint-teal: #eef7f5;
-  --color-tint-gold: #fdf6ea;
-  --color-tint-coral: #fff1ee;
-  --color-ink: #1b1319;
-  --color-muted: #64555f;
-  --color-border: #e9dce4;
-  --color-accent: #c82563;
-  --color-accent-dark: #9e1b4d;
-  --color-plum: #6d287b;
-  --color-teal: #0f766e;
-  --color-gold: #b7791f;
-  --color-coral: #d94f38;
+  --color-stone: #f2ece4;
+  --color-ink: #181615;
+  --color-muted: #665e57;
+  --color-border: #e4ddd4;
+  --color-accent: #9f1d4c;
+  --color-accent-dark: #781237;
+  --color-plum: #4a1d47;
+  --color-teal: #14534b;
+  --color-gold: #8a611c;
   --color-success: #166534;
   --color-danger: #b91c1c;
 }
@@ -26,11 +20,6 @@
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);
   --color-stone: var(--color-stone);
-  --color-tint-rose: var(--color-tint-rose);
-  --color-tint-plum: var(--color-tint-plum);
-  --color-tint-teal: var(--color-tint-teal);
-  --color-tint-gold: var(--color-tint-gold);
-  --color-tint-coral: var(--color-tint-coral);
   --color-ink: var(--color-ink);
   --color-muted: var(--color-muted);
   --color-border: var(--color-border);
@@ -39,7 +28,6 @@
   --color-plum: var(--color-plum);
   --color-teal: var(--color-teal);
   --color-gold: var(--color-gold);
-  --color-coral: var(--color-coral);
   --color-success: var(--color-success);
   --color-danger: var(--color-danger);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
@@ -55,77 +43,20 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .font-display {
-  font-family: var(--font-display);
+  font-family: var(--color-display, var(--font-display));
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.izza-gradient-bar {
-  background: linear-gradient(90deg, #e8367a 0%, #8b3d9e 38%, #138a72 72%, #f59e0b 100%);
-}
-
-.izza-announcement-gradient {
-  background: linear-gradient(90deg, #2b132d 0%, #5c2268 42%, #8e1e54 74%, #115e59 100%);
-}
-
-.izza-cta-gradient {
-  background: linear-gradient(135deg, #c82563 0%, #8b3d9e 58%, #5c2268 100%);
-  box-shadow: 0 10px 24px -10px rgba(140, 34, 102, 0.55);
-  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
-}
-
-.izza-cta-gradient:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 14px 28px -10px rgba(140, 34, 102, 0.68);
-  transform: translateY(-1px);
-}
-
-.izza-cta-teal {
-  background: linear-gradient(135deg, #0f766e 0%, #138a72 60%, #0d5c55 100%);
-  box-shadow: 0 10px 24px -10px rgba(15, 118, 110, 0.45);
-  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
-}
-
-.izza-cta-teal:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 14px 28px -10px rgba(15, 118, 110, 0.58);
-  transform: translateY(-1px);
-}
-
-.izza-hero-atmosphere {
-  background:
-    radial-gradient(circle at 12% 18%, rgba(232, 54, 122, 0.11) 0%, transparent 42%),
-    radial-gradient(circle at 86% 16%, rgba(19, 138, 114, 0.11) 0%, transparent 44%),
-    radial-gradient(circle at 68% 85%, rgba(245, 158, 11, 0.11) 0%, transparent 40%),
-    linear-gradient(180deg, #fff9fc 0%, #fdf3f8 55%, #f7f4fa 100%);
-}
-
-.izza-boutique-gradient {
-  background:
-    radial-gradient(circle at 15% 20%, rgba(232, 54, 122, 0.22) 0%, transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(19, 138, 114, 0.22) 0%, transparent 45%),
-    linear-gradient(135deg, #1b1020 0%, #2b1533 52%, #112a27 100%);
-}
-
-.izza-text-gradient {
-  background: linear-gradient(120deg, #c82563 0%, #6d287b 50%, #0f766e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.izza-card-glow {
-  transition: transform 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
-}
-
-.izza-card-glow:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -18px rgba(92, 34, 104, 0.22), 0 8px 20px -12px rgba(200, 37, 99, 0.14);
+/* Thin brand signature hairline derived from the IZZA butterfly mark */
+.izza-brand-line {
+  background: linear-gradient(90deg, #9f1d4c 0%, #6d287b 45%, #14534b 100%);
 }
 
 .pb-safe {

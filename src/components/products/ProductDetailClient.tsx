@@ -183,10 +183,10 @@ export function ProductDetailClient({
                     type="button"
                     onClick={() => setActiveImageIdx(idx)}
                     aria-label={`View photo ${idx + 1} of ${product.title}`}
-                    className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden rounded-xl border bg-stone transition sm:w-full ${
+                    className={`relative aspect-[3/4] w-16 shrink-0 overflow-hidden border bg-stone transition-opacity sm:w-full ${
                       idx === activeImageIdx
-                        ? "border-accent ring-2 ring-accent/35"
-                        : "border-border opacity-75 hover:opacity-100"
+                        ? "border-ink opacity-100"
+                        : "border-border opacity-65 hover:opacity-100"
                     }`}
                   >
                     <Image
@@ -201,26 +201,26 @@ export function ProductDetailClient({
               </div>
             )}
 
-            <div className="group relative aspect-[3/4] flex-1 overflow-hidden rounded-2xl border border-border/80 bg-stone shadow-md">
+            <div className="group relative aspect-[3/4] flex-1 overflow-hidden border border-border bg-stone">
               <Image
                 src={currentImage.url}
                 alt={currentImage.alt_text || `${product.title} in ${selectedColor}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <button
                 type="button"
                 onClick={() => setZoomOpen(true)}
                 aria-label="Zoom product photo"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white/95 text-ink shadow-md backdrop-blur-sm transition hover:bg-tint-rose hover:text-accent"
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center border border-border bg-white/95 text-ink transition-colors hover:border-ink hover:text-accent"
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
               </button>
               {discountPct > 0 && (
-                <span className="absolute left-4 top-4 rounded-full bg-accent px-3.5 py-1 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-sm">
-                  Save {discountPct}%
+                <span className="absolute left-4 top-4 bg-surface/95 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                  {discountPct}% off
                 </span>
               )}
             </div>
@@ -229,20 +229,23 @@ export function ProductDetailClient({
 
         {/* Right: Sticky Purchase Panel */}
         <div className="lg:col-span-5">
-          <div className="rounded-2xl border border-border/80 bg-white p-5 shadow-[0_18px_45px_-26px_rgba(92,34,104,0.22)] sm:p-6 lg:sticky lg:top-28">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="border border-border bg-surface p-5 sm:p-7 lg:sticky lg:top-24">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               {product.category && (
-                <p className="rounded-full bg-tint-rose px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                <span className="font-semibold text-accent">
                   {product.category.name}
-                </p>
+                </span>
+              )}
+              {product.category && product.subcategory && (
+                <span className="text-border" aria-hidden="true">/</span>
               )}
               {product.subcategory && (
-                <span className="rounded-full bg-tint-plum px-3 py-1 text-[11px] font-semibold text-plum">
+                <span className="text-muted">
                   {product.subcategory}
                 </span>
               )}
             </div>
-            <h1 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
               {product.title}
             </h1>
             {product.subtitle && (
@@ -251,7 +254,7 @@ export function ProductDetailClient({
 
             {/* Price & Stock status */}
             <div className="mt-4 flex flex-wrap items-baseline gap-3">
-              <span className="text-2xl font-bold text-ink tabular-nums">
+              <span className="text-2xl font-semibold text-ink tabular-nums">
                 {formatINR(displayPricePaise)}
               </span>
               {product.compare_at_price_paise &&
@@ -266,36 +269,28 @@ export function ProductDetailClient({
             </p>
 
             {/* Explicit availability string in initial HTML */}
-            <div className="mt-3 flex items-center gap-2 text-xs font-semibold">
+            <div className="mt-3 flex items-center gap-2 text-xs font-medium">
               <span
-                className={`inline-flex items-center gap-2 rounded-full px-3 py-1 ${
-                  !selectedVariant
-                    ? "bg-stone text-muted"
-                    : !inStock
-                    ? "bg-tint-coral text-danger"
-                    : lowStock
-                    ? "bg-tint-rose text-accent"
-                    : "bg-tint-teal text-teal"
+                className={`inline-block h-2 w-2 rounded-full ${
+                  inStock
+                    ? lowStock
+                      ? "bg-accent"
+                      : "bg-teal"
+                    : "bg-danger"
                 }`}
+              />
+              <span
+                className={
+                  inStock ? (lowStock ? "text-accent" : "text-teal") : "text-danger"
+                }
               >
-                <span
-                  className={`inline-block h-2 w-2 rounded-full ${
-                    inStock
-                      ? lowStock
-                        ? "bg-accent"
-                        : "bg-teal"
-                      : "bg-danger"
-                  }`}
-                />
-                <span>
-                  {!selectedVariant
-                    ? "Select size & color"
-                    : !inStock
-                    ? "Out of stock"
-                    : lowStock
-                    ? `In stock — Only ${selectedVariant.stock_count} left`
-                    : "In stock & ready to ship"}
-                </span>
+                {!selectedVariant
+                  ? "Select size & color"
+                  : !inStock
+                  ? "Out of stock"
+                  : lowStock
+                  ? `In stock — Only ${selectedVariant.stock_count} left`
+                  : "In stock & ready to ship"}
               </span>
             </div>
 
@@ -338,14 +333,14 @@ export function ProductDetailClient({
                           <label
                             htmlFor={id}
                             title={c.color_name}
-                            className={`flex h-11 min-w-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 text-xs transition ${
+                            className={`flex h-11 min-w-[44px] cursor-pointer items-center gap-2 border px-3.5 text-xs transition-colors ${
                               active
-                                ? "border-accent bg-tint-rose font-semibold text-ink ring-2 ring-accent/25"
-                                : "border-border bg-surface text-muted hover:border-accent/50"
+                                ? "border-ink bg-stone font-semibold text-ink"
+                                : "border-border bg-surface text-muted hover:border-ink/50"
                             }`}
                           >
                             <span
-                              className="h-4 w-4 rounded-full border border-white ring-1 ring-ink/25 shadow-2xs"
+                              className="h-4 w-4 rounded-full border border-ink/25"
                               style={{ backgroundColor: c.color_hex }}
                             />
                             <span>{c.color_name}</span>
@@ -395,12 +390,12 @@ export function ProductDetailClient({
                           />
                           <label
                             htmlFor={id}
-                            className={`flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border text-xs font-semibold transition ${
+                            className={`flex min-h-[44px] cursor-pointer items-center justify-center border text-xs font-semibold transition-colors ${
                               !opt.in_stock
                                 ? "cursor-not-allowed border-border/60 bg-stone/60 text-muted line-through opacity-60"
                                 : active
-                                ? "border-plum bg-plum text-white shadow-sm"
-                                : "border-border bg-surface text-ink hover:border-plum/60 hover:bg-tint-plum/50"
+                                ? "border-ink bg-ink text-white"
+                                : "border-border bg-surface text-ink hover:border-ink"
                             }`}
                           >
                             {opt.size}
@@ -414,16 +409,16 @@ export function ProductDetailClient({
 
               {/* Quantity + Primary Add to Bag CTA */}
               <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="inline-flex h-[52px] items-center justify-between rounded-full border border-border bg-canvas px-1 sm:w-36">
+                <div className="inline-flex h-[52px] items-center justify-between border border-border bg-canvas sm:w-36">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white"
+                    className="flex h-full w-11 items-center justify-center text-ink transition-colors hover:bg-white"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                  <span className="text-sm font-bold tabular-nums">
+                  <span className="text-sm font-semibold tabular-nums">
                     {quantity}
                   </span>
                   <button
@@ -439,7 +434,7 @@ export function ProductDetailClient({
                       )
                     }
                     aria-label="Increase quantity"
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-white disabled:opacity-40"
+                    className="flex h-full w-11 items-center justify-center text-ink transition-colors hover:bg-white disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -448,7 +443,7 @@ export function ProductDetailClient({
                 <button
                   type="submit"
                   disabled={!selectedVariant || !inStock || isMutating}
-                  className="izza-cta-gradient flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-full px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white disabled:cursor-not-allowed disabled:opacity-45"
+                  className="flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-ink px-6 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {justAdded ? (
                     <>
@@ -460,7 +455,7 @@ export function ProductDetailClient({
                   ) : !inStock ? (
                     "Sold Out"
                   ) : isMutating ? (
-                    "Adding to Bag..."
+                    "Adding to Bag…"
                   ) : (
                     `Add to Bag — ${formatINR(displayPricePaise * quantity)}`
                   )}
@@ -469,12 +464,10 @@ export function ProductDetailClient({
             </form>
 
             {/* Boutique Assurance Note */}
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-teal/20 bg-gradient-to-r from-tint-rose/70 via-tint-plum/50 to-tint-teal/70 p-3.5 text-xs text-muted">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-accent shadow-2xs">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
+            <div className="mt-5 flex items-start gap-2.5 border border-border bg-stone p-3.5 text-xs text-muted">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <p>
-                <strong className="text-ink">IZZA Quality Checked:</strong> Inspected for fabric finish and seam tailoring at our Salem studio prior to dispatch.
+                <strong className="text-ink">Quality Checked:</strong> Inspected for fabric finish and tailoring at our Salem boutique prior to dispatch.
               </p>
             </div>
 
@@ -611,7 +604,7 @@ export function ProductDetailClient({
       </div>
 
       {/* Mobile Sticky Purchase Bar with Safe-Area Inset */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-accent/20 bg-white/95 px-4 pt-3 pb-safe shadow-[0_-10px_30px_-15px_rgba(92,34,104,0.22)] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pt-3 pb-safe backdrop-blur-md lg:hidden">
         <div className="flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <p className="truncate text-[11px] text-muted">
@@ -626,7 +619,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={openDrawer}
-                className="min-h-[46px] shrink-0 rounded-full border border-plum/30 bg-tint-plum px-3.5 text-xs font-semibold text-plum"
+                className="min-h-[46px] shrink-0 border border-ink px-3.5 text-xs font-semibold text-ink"
               >
                 Bag ({cart.item_count})
               </button>
@@ -642,14 +635,14 @@ export function ProductDetailClient({
                   setTimeout(() => setJustAdded(false), 1800);
                 }
               }}
-              className="izza-cta-gradient min-h-[46px] flex-1 max-w-[190px] rounded-full px-4 text-xs font-semibold uppercase tracking-[0.13em] text-white disabled:opacity-40"
+              className="min-h-[46px] flex-1 max-w-[190px] bg-ink px-4 text-xs font-semibold uppercase tracking-[0.13em] text-white transition-colors hover:bg-accent disabled:opacity-40"
             >
               {justAdded
                 ? "Added!"
                 : !inStock
                 ? "Sold Out"
                 : isMutating
-                ? "Adding..."
+                ? "Adding…"
                 : "Add to Bag"}
             </button>
           </div>
